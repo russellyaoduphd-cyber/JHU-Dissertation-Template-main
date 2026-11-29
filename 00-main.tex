@@ -588,9 +588,9 @@
 
 
 %%%% OPTIONAL but COMMON: preface chapters
-\include{03-dedication}
+% \include{03-dedication}
 \include{04-acknowledgement}        
-\include{05-epigraph}
+% \include{05-epigraph}
 %% you can have other chapters and the order does not matter
 
 
@@ -601,9 +601,9 @@
 %
 \mytableofcontents                          % MUST
 %
-\mylistoftables                             % MUST: if you have tables
+% \mylistoftables                           % Enable if the thesis contains tables
 %
-\mylistoffigures                            % MUST: if you have figures
+\mylistoffigures                            % Planned: optimal stepsize schedule figure
 %
 %% OPTIONAL: you can add more lists here (but you will have to define those)
 %
@@ -639,7 +639,7 @@
 %%%% BIBLIOGRAPHIC REFERENCES
 \BibTextSpacing                         % text spacing for each bib item
 \fancyhead[L]{\nouppercase \leftmark}
-\printbibliography[title={Bibliographic references},
+\printbibliography[title={References},
     heading=bibintoc, notcategory=mypapers]
 \clearpage                              % flushes out floating header
 

@@ -1,29 +1,17 @@
-\chapter{Chapter title goes here} \label{chap:chap-3}
+\chapter{Exact Worst-Case Performance of Stochastic Gradient Descent}\label{chap:exact-performance}
 
+\section{Exact Worst-Case Characterization}
+% From main.tex, Introduction: state the main theorem and distinguish the upper- and lower-bound assumptions.
 
-% epigraph after chapter heading
-\epigraph{Since it is written in \LaTeX, it must be true.}{-- Isaac Newton}
+\section{Proof of the Upper Bound}\label{sec:UB}
+% From main.tex, Section 2: short steps in [0,1.5]^N; no dimension restriction.
+\subsection{Inductive Hypothesis and Base Case}
+\subsection{Inductive Step and Final-Iterate Guarantee}
+\subsection{Moreau Envelope Interpretation of the Inductive Hypothesis}\label{subsec:moreau-view}
 
-
-%%%% MUST: add the citation for the chapter if it is a reprint
-
-
-
-%% remove the following and add your chapter text here
-\section{Introduction}
-\blindtext 
-
-
-\section{Current approach}
-\blindtext\footnote{Hello, this is the first footnote with no indentation and single-spaced text. The spacing between two footnotes is also single-spaced.}
-
-\subsection{Hypothesis statement}
-\blindtext\footnote{This is the second footnote.}
-
-
-\subsection{Experimental evidences}
-\blindtext
-
-
-\subsubsection{Data analysis}
-\blindtext
+\section{Proof of the Matching Lower Bound}\label{sec:LB}
+% From main.tex, Section 3: nonnegative stepsizes and dimension d >= N+1.
+\subsection{Construction of the Worst-Case Problem Instance}
+\subsection{Feasibility of the Construction}
+\subsection{Attainment of the Worst-Case Bound}
+\subsection{Extension to Negative Stepsizes}\label{sec:negative-steps}

@@ -1,11 +1,18 @@
-%%%% necessary customization for the appendix and headers
-\appendix 
+%%%% Appendix formatting retained from the JHU template.
+\appendix
 \makeatletter
 \addtocontents{toc}{\protect\renewcommand\protect\cftchappresnum{\@chapapp\ }}
 \makeatother
 \renewcommand{\thechapter}{\Alph{chapter}}
 
-\chapter{Some necessary information} \label{chap:appendix-a}
+\chapter{An Alternative Performance Estimation Proof}\label{chap:appendix-pep}
+% Provisional appendix based on pep-proof.tex from the Overleaf source.
+% This proof is not included in the current arXiv manuscript; review it before retaining it in the final thesis.
 
-%% add your chapter text here
-\Blindtext[3]
+\section{PEP-Style Convergence Proof}
+\section{Definitions of the Dual Multipliers}
+\section{Nonnegativity of the Scalar Multipliers}
+\section{Positive Semidefiniteness of the Gram Multiplier}
+\section{Intermediate Identities and Lemmas}
+\section{Verification of the Certificate Identity}
+\section{Derivation of the Upper Bound}
