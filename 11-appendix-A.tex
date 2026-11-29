@@ -17,7 +17,7 @@ reduces such analyses to the identification of dual feasible solutions to a trac
 
 
 We follow the particular PEP relaxation approach of Rubbens, Colla, and
-Hendrickx~\cite{rubbens2026computeraidedanalysesstochasticfirstorder}. Section~\ref{subsec:PEP-style} introduces this approach, reducing the claimed upper-bounding proof to demonstrating nonnegative and positive semidefinite multipliers satisfying a certain identity. Section~\ref{subsec:multipliers} provides definitions of our claimed multipliers. The remainder of this appendix then verifies the needed sign and equality conditions.
+Hendrickx~\cite{rubbens2026computeraidedanalysesstochasticfirstorder}. Section~\ref{subsec:PEP-style} introduces this approach, reducing the claimed upper-bounding proof to demonstrating nonnegative and positive semidefinite multipliers satisfying a certain identity. Section~\ref{subsec:multipliers} provides definitions of our claimed multipliers. The remainder of this appendix then verifies the nonnegativity and positive semidefiniteness of the multipliers, as well as the certificate identity.
 
 
 
@@ -58,20 +58,22 @@ g_N
 \end{bmatrix},\]
 and define the expected Gram matrix
 \[G:=\mathbb E_\epsilon[V^\top V]\succeq0.\]
-To keep the notation light, we suppress expectation symbols from this
-point onward: each function-value gap represented in $F$, and every
-inner product or squared norm represented in $G$, is understood in this
-expected sense. In particular, $\mathcal Q_{i,j}(F,G)$ denotes the
-expectation of the interpolation quantity above. For example,
-$\langle\epsilon_k,g_j\rangle$ denotes the corresponding entry
-$\mathbb E_\epsilon[\langle\epsilon_k,g_j\rangle]$ of $G$.
-The SGD recursion gives \[x_j-x_\star=x_0-x_\star-\frac1L\sum_{t=0}^{j-1}
-h_t(g_t+\epsilon_t),\qquad j=1,\ldots,N. \]
+The SGD recursion gives
+\[x_j-x_\star=x_0-x_\star-\frac{1}{L}
+\sum_{t=0}^{j-1}h_t(g_t+\epsilon_t),
+\qquad j=1,\ldots,N.\]
 Hence every $x_j-x_\star$ is a linear combination of
-$x_0-x_\star$, previous gradients, and previous noise terms, so no
-additional iterate vectors are needed in the Gram representation.
-After substituting these relations and taking expectations, each
-$\mathcal Q_{i,j}(F,G)$ is affine in $F$ and $G$.
+$x_0-x_\star$, previous gradients, and previous noise terms, 
+so no additional iterate vectors are needed in the Gram 
+representation.
+
+Define
+\[\mathcal Q_{i,j}(F,G)
+:=\mathbb E_\epsilon[\mathcal Q_{i,j}],
+\qquad i,j\in\mathcal I_N.\]
+After substituting the SGD recursion and taking expectations,
+each $\mathcal Q_{i,j}(F,G)$ can be expressed as an affine
+function of $F$ and $G$.
 The initial-distance and bounded-variance assumptions similarly give
 the nonnegative quantities \[ \mathcal R(F,G) := D^2- \|x_0-x_\star\|^2 \geq0 \] and \[ \mathcal S_k(F,G) := \sigma^2- \mathbb{E}_{\epsilon}\|\epsilon_k\|^2 \geq0, \qquad k=0,\ldots,N-1. \]
 Moreover, following the stochastic PEP relaxation, the relevant moment consequences of the conditional zero-mean assumption are encoded through orthogonality constraints with the history information. We write these relations as
