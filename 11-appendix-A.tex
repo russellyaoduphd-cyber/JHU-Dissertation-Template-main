@@ -29,7 +29,15 @@ Taylor, Hendrickx, and Glineur~\cite{taylor2017smooth}, any
 $L$-smooth convex function satisfies, for every $i,j\in\mathcal I_N$,
 \[ f_i-f_j -\langle g_j,x_i-x_j\rangle -\frac{1}{2L}\|g_i-g_j\|^2 \geq 0. \]
 Define the interpolation quantities
-\[\mathcal Q_{i,j}:=(f_i-f_\star)-(f_j-f_\star)-\langle g_j,x_i-x_j\rangle-\frac{1}{2L}\|g_i-g_j\|^2,\qquad i,j\in\mathcal I_N.\]
+\[
+\begin{aligned}
+\mathcal Q_{i,j}
+&:=(f_i-f_\star)-(f_j-f_\star)\\
+&\quad-\langle g_j,x_i-x_j\rangle
+-\frac{1}{2L}\|g_i-g_j\|^2,
+\qquad i,j\in\mathcal I_N.
+\end{aligned}
+\]
 To express these quantities using finitely many variables, following the
 stochastic PEP framework of Rubbens, Colla, and
 Hendrickx~\cite{rubbens2026computeraidedanalysesstochasticfirstorder}, we use $F$ and $G$ to denote the
@@ -77,9 +85,17 @@ function of $F$ and $G$.
 The initial-distance and bounded-variance assumptions similarly give
 the nonnegative quantities \[ \mathcal R(F,G) := D^2- \|x_0-x_\star\|^2 \geq0 \] and \[ \mathcal S_k(F,G) := \sigma^2- \mathbb{E}_{\epsilon}\|\epsilon_k\|^2 \geq0, \qquad k=0,\ldots,N-1. \]
 Moreover, following the stochastic PEP relaxation, the relevant moment consequences of the conditional zero-mean assumption are encoded through orthogonality constraints with the history information. We write these relations as
-\[ \mathcal E_{k,\ell}(F,G) :=\mathbb{E}_{\epsilon} \langle\epsilon_k,\epsilon_\ell\rangle =0, \qquad 0\leq\ell<k\leq N-1, \]
-\[ \mathcal G_{k,j}(F,G) :=\mathbb{E}_{\epsilon} \langle\epsilon_k,g_j\rangle =0, \qquad 0\leq j\leq k\leq N-1, \]
-and \[ \mathcal X_{k,0}(F,G) :=\mathbb{E}_{\epsilon} \langle\epsilon_k,x_0-x_\star\rangle =0, \qquad k=0,\ldots,N-1. \]
+\begin{align*}
+\mathcal E_{k,\ell}(F,G)
+&:=\mathbb{E}_{\epsilon}\langle\epsilon_k,\epsilon_\ell\rangle=0,
+&&0\leq\ell<k\leq N-1,\\
+\mathcal G_{k,j}(F,G)
+&:=\mathbb{E}_{\epsilon}\langle\epsilon_k,g_j\rangle=0,
+&&0\leq j\leq k\leq N-1,\\
+\text{and}\quad \mathcal X_{k,0}(F,G)
+&:=\mathbb{E}_{\epsilon}\langle\epsilon_k,x_0-x_\star\rangle=0,
+&&k=0,\ldots,N-1.
+\end{align*}
 Together with the SGD recursion, these equalities also imply
 $\langle\epsilon_k,x_j-x_\star\rangle=0$
 for every $j\leq k$.
@@ -122,11 +138,17 @@ is tight in the regime of Theorem~\ref{thm:main-rate}.
 By weak duality, we can formulate the dual problem of~\eqref{eq:gram-pep} and obtain the upper bound by solving it.
 Our proof constructs explicit dual multipliers, given in closed form below, such that for all vectors $F$ and symmetric matrices $G$, \begin{equation}\label{eq:certificate-identity}
 \begin{aligned}
-r(h)-e_{N+1}^\top F = & \tau \mathcal{R}(F,G) +\sum_{k=0}^{N-1}\eta_k \mathcal{S}_k(F,G) +\sum_{i,j\in\mathcal{I}_N}\lambda_{i,j}\mathcal{Q}_{i,j}(F,G) \\
-&+ \sum_{k=0}^{N-1}\xi_k\mathcal{X}_{k,0}(F,G) +
-\sum_{k=0}^{N-1}\sum_{j=0}^{k} \mu_{j,k}\mathcal{G}_{k,j}(F,G) \\
-&+ \sum_{k=0}^{N-1}\sum_{\ell=0}^{k-1} \nu_{\ell,k}\mathcal{E}_{k,\ell}(F,G)
-+ \langle Z,G\rangle .
+r(h)-e_{N+1}^\top F
+&= \tau \mathcal{R}(F,G)
++\sum_{k=0}^{N-1}\eta_k \mathcal{S}_k(F,G) \\
+&\quad+\sum_{i,j\in\mathcal{I}_N}
+\lambda_{i,j}\mathcal{Q}_{i,j}(F,G) \\
+&\quad+\sum_{k=0}^{N-1}\xi_k\mathcal{X}_{k,0}(F,G)\\
+&\quad+\sum_{k=0}^{N-1}\sum_{j=0}^{k}
+\mu_{j,k}\mathcal{G}_{k,j}(F,G) \\
+&\quad+\sum_{k=0}^{N-1}\sum_{\ell=0}^{k-1}
+\nu_{\ell,k}\mathcal{E}_{k,\ell}(F,G)
++\langle Z,G\rangle .
 \end{aligned}
 \end{equation}
 The dual multipliers associated with the distance, variance, and interpolation constraints are nonnegative for every feasible problem, while the noise orthogonality terms are equal to zero. Thus, once the multipliers of the inequality constraints are shown to be nonnegative and $Z\succeq0$, identity~\eqref{eq:certificate-identity} immediately gives $e_{N+1}^\top F\leq r(h)$.
@@ -152,23 +174,40 @@ Recall\[R_k=\sum_{t=k}^{N-1}h_t,\qquad R_N=0,\] and define
 For convenience, we additionally set
 \[ T_N=1, \qquad \alpha_N:=1, \]
 and interpret an empty product as one.
+
 We now give the closed-form multipliers used in
-\eqref{eq:certificate-identity}. The nonzero interpolation multipliers
-are \[ \lambda_{\star,j} = \alpha_j \prod_{m=0}^{j-1}(1-\alpha_m), \qquad
-j=0,\ldots,N, \]
-and \[ \lambda_{i,j} = \alpha_i\alpha_j \prod_{m=i+1}^{j-1}(1-\alpha_m),
-\qquad 0\leq i<j\leq N. \]
+\eqref{eq:certificate-identity}. The \textbf{nonzero interpolation multipliers}
+are
+\begin{align*}
+\lambda_{\star,j}
+&=\alpha_j\prod_{m=0}^{j-1}(1-\alpha_m),
+&&j=0,\ldots,N,\\
+\text{and}\quad\lambda_{i,j}
+&=\alpha_i\alpha_j\prod_{m=i+1}^{j-1}(1-\alpha_m),
+&&0\leq i<j\leq N.
+\end{align*}
 All remaining interpolation multipliers are set to zero.
-The multiplier associated with the initial distance constraint is
+
+The multiplier associated with the \textbf{initial distance constraint} is
 \[ \tau=\frac{1}{2T_0}, \]
-and the multipliers associated with the variance constraints are
+and the multipliers associated with the \textbf{variance constraints} are
 \[ \eta_k=\frac{h_k^2}{2T_{k+1}}, \qquad k=0,\ldots,N-1. \]
-For the affine orthogonality constraints, define
-\[ \xi_k = \frac{h_k}{T_{k+1}} \prod_{m=0}^{k}(1-\alpha_m),
-\qquad k=0,\ldots,N-1, \]
-\[ \mu_{j,k} = - \frac{h_k}{T_{k+1}} (h_j-\alpha_j) \prod_{m=j+1}^{k}(1-\alpha_m), \qquad 0\leq j\leq k\leq N-1, \]
-and \[ \nu_{\ell,k} = - \frac{h_\ell h_k}{T_{k+1}} \prod_{m=\ell+1}^{k}(1-\alpha_m), \qquad 0\leq\ell<k\leq N-1. \]
-It remains to define the positive semidefinite multiplier $Z$. Let
+
+For the \textbf{affine orthogonality constraints}, define
+\begin{align*}
+\xi_k
+&=\frac{h_k}{T_{k+1}}\prod_{m=0}^{k}(1-\alpha_m),
+&&k=0,\ldots,N-1,\\
+\mu_{j,k}
+&=-\frac{h_k}{T_{k+1}}(h_j-\alpha_j)
+\prod_{m=j+1}^{k}(1-\alpha_m),
+&&0\leq j\leq k\leq N-1,\\
+\text{and}\quad\nu_{\ell,k}
+&=-\frac{h_\ell h_k}{T_{k+1}}\prod_{m=\ell+1}^{k}(1-\alpha_m),
+&&0\leq\ell<k\leq N-1.
+\end{align*}
+
+It remains to define the \textbf{positive semidefinite multiplier} $Z$. Let
 \[H_N = \operatorname{Diag} \left( \frac{h_0}{T_1}, \frac{h_1}{T_2},
 \ldots, \frac{h_{N-1}}{T_N} \right) \]
 and let \[ \Delta_N =
@@ -247,9 +286,14 @@ For $0\le i<j\le N$,
 \end{lemma}
 \begin{proof}
 By the definitions of the interpolation multipliers,
-\[\lambda_{\star,j}+\sum_{p=0}^{i}\lambda_{p,j}
-=\alpha_j\prod_{m=0}^{j-1}(1-\alpha_m)
-+\alpha_j\sum_{p=0}^{i}\alpha_p\prod_{m=p+1}^{j-1}(1-\alpha_m).\]
+\[
+\begin{aligned}
+\lambda_{\star,j}+\sum_{p=0}^{i}\lambda_{p,j}
+&=\alpha_j\prod_{m=0}^{j-1}(1-\alpha_m)\\
+&\quad+\alpha_j\sum_{p=0}^{i}\alpha_p
+\prod_{m=p+1}^{j-1}(1-\alpha_m).
+\end{aligned}
+\]
 For each $p$, factoring out the common product gives
 \[\begin{aligned}
 &\prod_{m=p+1}^{j-1}(1-\alpha_m)-\prod_{m=p}^{j-1}(1-\alpha_m)\\
@@ -296,10 +340,27 @@ Since $K_Ne_{q+1}$ has no $e_0$ component, only the $(0,1)$ entry of the leading
 \[(M_N)_{1,q+2}=\frac{1-\alpha_0}{4}\,2\prod_{m=1}^{q}(1-\alpha_m)
 =\frac12\prod_{m=0}^{q}(1-\alpha_m). \]
 For the third identity, using the same expression for the columns of $K_N$ and factoring out the common product gives
-\[\begin{aligned} (M_N)_{p+2,q+2}=4\prod_{m=p+1}^{q}(1-\alpha_m)\Bigg( &\frac{T_1}{8}\prod_{m=1}^{p}(1-\alpha_m)^2 +\sum_{r=2}^{p+1}d_r\prod_{m=r}^{p}(1-\alpha_m)^2 \Bigg). \end{aligned} \]
+\[
+\begin{aligned}
+(M_N)_{p+2,q+2}
+=4\prod_{m=p+1}^{q}(1-\alpha_m)\Bigg(
+&\frac{T_1}{8}\prod_{m=1}^{p}(1-\alpha_m)^2\\
+&+\sum_{r=2}^{p+1}d_r\prod_{m=r}^{p}(1-\alpha_m)^2
+\Bigg).
+\end{aligned}
+\]
 By the definition of $d_r$, the expression in parentheses becomes
-\[\frac18\left( T_1\prod_{m=1}^{p}(1-\alpha_m)^2 +\sum_{r=2}^{p+1}
-\left[T_r\prod_{m=r}^{p}(1-\alpha_m)^2 -T_{r-1}\prod_{m=r-1}^{p}(1-\alpha_m)^2\right] \right). \]
+\[
+\begin{aligned}
+\frac18\Bigg(
+&T_1\prod_{m=1}^{p}(1-\alpha_m)^2\\
+&+\sum_{r=2}^{p+1}\Bigg[
+T_r\prod_{m=r}^{p}(1-\alpha_m)^2\\
+&\qquad-T_{r-1}\prod_{m=r-1}^{p}(1-\alpha_m)^2
+\Bigg]
+\Bigg).
+\end{aligned}
+\]
 The consecutive terms cancel, leaving $T_{p+1}/8$. Therefore
 \[(M_N)_{p+2,q+2}
 =\frac{T_{p+1}}2\prod_{m=p+1}^{q}(1-\alpha_m). \]
@@ -316,8 +377,8 @@ Moreover, since $R_{k+1}=R_k-h_k$, we have $T_{k+1}=T_k-2h_k$. Therefore,
 \[ \begin{aligned}
 T_k(1-\alpha_k)-T_{k+1}
 &=T_k-T_k\alpha_k-(T_k-2h_k)\\
-&=2h_k-(h_k+\alpha_k)
-=h_k-\alpha_k.
+&=2h_k-(h_k+\alpha_k)\\
+&=h_k-\alpha_k.
 \end{aligned} \]
 \end{proof}
 
@@ -346,8 +407,13 @@ For the remainder of this section, standard basis vectors of $\mathbb R^{N+1}$ a
 \[-\tau+(M_N)_{1,1}=-\frac{1}{2T_0}+\frac{1}{2T_0}=0.\]
 \subsection{Verification of $\langle g_i,x_0-x_\star\rangle$}
 Next consider $\langle g_i,x_0-x_\star\rangle$. The interpolation term $\lambda_{\star,i}\mathcal Q_{\star,i}$ contributes $\lambda_{\star,i}$, while the remaining contribution comes from $\langle Z,G\rangle$. The columns of $B_N$ corresponding to $g_i$ are
-\[-T_0e_1+e_2\quad(i=0),\qquad -e_{i+1}+e_{i+2}\quad(1\le i\le N-1),\qquad
--e_{N+1}\quad(i=N). \]
+\[
+\begin{aligned}
+-T_0e_1+e_2&\quad(i=0),\\
+-e_{i+1}+e_{i+2}&\quad(1\le i\le N-1),\\
+-e_{N+1}&\quad(i=N).
+\end{aligned}
+\]
 Using Lemma~\ref{lem:gram-kernel}, the contribution from $\langle Z,G\rangle$ is \[ \begin{cases}
 2\left[-T_0(M_N)_{1,1}+(M_N)_{1,2}\right]=-\alpha_0,&i=0,\\
 2\left[-(M_N)_{1,i+1}+(M_N)_{1,i+2}\right]
@@ -402,20 +468,25 @@ Consider $0\le i<j\le N$. From the interpolation constraints, the terms $-\langl
 We next compute the contribution from $\langle Z,G\rangle$. For $1\le i<j\le N-1$, Lemma~\ref{lem:gram-kernel} gives
 \[ \begin{aligned}
 &2(-e_{i+1}+e_{i+2})^\top M_N(-e_{j+1}+e_{j+2})\\
-={}&T_i\prod_{m=i}^{j-1}(1-\alpha_m)-T_i\prod_{m=i}^{j}(1-\alpha_m)
--T_{i+1}\prod_{m=i+1}^{j-1}(1-\alpha_m)+T_{i+1}\prod_{m=i+1}^{j}(1-\alpha_m)\\
-={}&\alpha_j\prod_{m=i+1}^{j-1}(1-\alpha_m)\left[T_i(1-\alpha_i)-T_{i+1}\right]\\
+={}&T_i\prod_{m=i}^{j-1}(1-\alpha_m)
+-T_i\prod_{m=i}^{j}(1-\alpha_m)\\
+&\quad-T_{i+1}\prod_{m=i+1}^{j-1}(1-\alpha_m)
++T_{i+1}\prod_{m=i+1}^{j}(1-\alpha_m)\\
+={}&\alpha_j\prod_{m=i+1}^{j-1}(1-\alpha_m)
+\left[T_i(1-\alpha_i)-T_{i+1}\right]\\
 ={}&(h_i-\alpha_i)\alpha_j\prod_{m=i+1}^{j-1}(1-\alpha_m),
 \end{aligned} \]
 where the last equality follows from Lemma~\ref{lem:T-alpha}. The boundary cases follow from the corresponding columns of $B_N$:
-\[ \begin{aligned}
-2(-T_0e_1+e_2)^\top M_N(-e_{j+1}+e_{j+2})
-&=(h_0-\alpha_0)\alpha_j\prod_{m=1}^{j-1}(1-\alpha_m), &&1\le j\le N-1,\\
-2(-e_{i+1}+e_{i+2})^\top M_N(-e_{N+1})
-&=(h_i-\alpha_i)\prod_{m=i+1}^{N-1}(1-\alpha_m), &&1\le i\le N-1,\\
-2(-T_0e_1+e_2)^\top M_N(-e_{N+1})
-&=(h_0-\alpha_0)\prod_{m=1}^{N-1}(1-\alpha_m).
-\end{aligned} \]
+\begin{align*}
+&2(-T_0e_1+e_2)^\top M_N(-e_{j+1}+e_{j+2})\\
+&\qquad=(h_0-\alpha_0)\alpha_j\prod_{m=1}^{j-1}(1-\alpha_m),
+&&1\le j\le N-1,\\[0.4em]
+&2(-e_{i+1}+e_{i+2})^\top M_N(-e_{N+1})\\
+&\qquad=(h_i-\alpha_i)\prod_{m=i+1}^{N-1}(1-\alpha_m),
+&&1\le i\le N-1,\\[0.4em]
+&2(-T_0e_1+e_2)^\top M_N(-e_{N+1})\\
+&\qquad=(h_0-\alpha_0)\prod_{m=1}^{N-1}(1-\alpha_m).
+\end{align*}
 Using $\alpha_N=1$, these expressions have the same unified form
 \[ (h_i-\alpha_i)\alpha_j\prod_{m=i+1}^{j-1}(1-\alpha_m). \]
 Thus the interpolation and Gram contributions cancel, and the coefficient of $\langle g_i,g_j\rangle$ is zero for every $0\le i<j\le N$.
@@ -423,19 +494,27 @@ Thus the interpolation and Gram contributions cancel, and the coefficient of $\l
 It remains to consider $\langle g_i,\epsilon_k\rangle$, where $0\le i\le N$ and $0\le k\le N-1$. We distinguish whether $g_i$ belongs to the history available at time $k$.
 
 First suppose $0\le i\le k$. The interpolation constraints do not contribute, since $x_p-x_i$ only involves noise terms $\epsilon_0,\ldots,\epsilon_{i-1}$. The equality constraint $\mathcal G_{k,i}(F,G)=0$ contributes $\mu_{i,k}$. For $i=0$, Lemmas~\ref{lem:gram-kernel} and~\ref{lem:T-alpha} give the contribution from $\langle Z,G\rangle$ as
-\[ \begin{aligned}
--\frac{2h_k}{T_{k+1}}\left[-T_0(M_N)_{1,k+2}+(M_N)_{2,k+2}\right]
-&=\frac{h_k}{T_{k+1}}\left[T_0(1-\alpha_0)-T_1\right]\prod_{m=1}^{k}(1-\alpha_m)\\
-&=\frac{h_k}{T_{k+1}}(h_0-\alpha_0)\prod_{m=1}^{k}(1-\alpha_m)
-=-\mu_{0,k}.
-\end{aligned} \]
+\[
+\begin{aligned}
+&-\frac{2h_k}{T_{k+1}}\left[-T_0(M_N)_{1,k+2}+(M_N)_{2,k+2}\right]\\
+&=\frac{h_k}{T_{k+1}}\left[T_0(1-\alpha_0)-T_1\right]
+\prod_{m=1}^{k}(1-\alpha_m)\\
+&=\frac{h_k}{T_{k+1}}(h_0-\alpha_0)
+\prod_{m=1}^{k}(1-\alpha_m)\\
+&=-\mu_{0,k}.
+\end{aligned}
+\]
 For $1\le i\le k$,
-\[ \begin{aligned}
--\frac{2h_k}{T_{k+1}}\left[-(M_N)_{i+1,k+2}+(M_N)_{i+2,k+2}\right]
-&=\frac{h_k}{T_{k+1}}\left[T_i(1-\alpha_i)-T_{i+1}\right]\prod_{m=i+1}^{k}(1-\alpha_m)\\
-&=\frac{h_k}{T_{k+1}}(h_i-\alpha_i)\prod_{m=i+1}^{k}(1-\alpha_m)
-=-\mu_{i,k}.
-\end{aligned} \]
+\[
+\begin{aligned}
+&-\frac{2h_k}{T_{k+1}}\left[-(M_N)_{i+1,k+2}+(M_N)_{i+2,k+2}\right]\\
+&=\frac{h_k}{T_{k+1}}\left[T_i(1-\alpha_i)-T_{i+1}\right]
+\prod_{m=i+1}^{k}(1-\alpha_m)\\
+&=\frac{h_k}{T_{k+1}}(h_i-\alpha_i)
+\prod_{m=i+1}^{k}(1-\alpha_m)\\
+&=-\mu_{i,k}.
+\end{aligned}
+\]
 Hence the coefficient of $\langle g_i,\epsilon_k\rangle$ is zero whenever $i\le k$.
 Now suppose $0\le k<i\le N$. There is no constraint $\mathcal G_{k,i}$ in this case. By Lemma~\ref{lem:lambda-partial-sum}, the interpolation contribution is
 \[ -h_k\left(\lambda_{\star,i}+\sum_{p=0}^{k}\lambda_{p,i}\right)
