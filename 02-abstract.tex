@@ -2,11 +2,16 @@
 
 
 %%%% your abstract goes here (word limit: 350)
-\Blindtext[3]
+This thesis investigates the exact worst-case performance and optimal stepsize schedules of stochastic gradient descent (SGD) for smooth convex minimization. Throughout, we assume that gradient noise is conditionally zero-mean with bounded variance.
 
+Using insights from the performance estimation problem (PEP) framework, we establish an exact worst-case characterization of the expected suboptimality of SGD's final iterate for any fixed schedule of $N$ normalized stepsizes in $[0,1.5]^N$, provided that the problem dimension satisfies $d\geq N+1$. The upper bound is established through an inductive argument, while a matching lower bound is obtained by explicitly constructing a worst-case objective function and noise distributions. The resulting bound separates the effects of initialization and stochastic gradient noise on the final-iterate performance.
+
+Building upon this exact characterization, we derive the minimax optimal stepsize schedule and establish its uniqueness whenever the variance bound is sufficiently large, specifically at least $\frac{2}{3\sqrt{3}}\frac{L^2D^2}{\sqrt{N}}$. The optimal stepsizes are monotonically decreasing and asymptotically exhibit an approximately affine decay.
+
+These results provide an exact theoretical foundation for stepsize selection in stochastic gradient descent and demonstrate that, under sufficient gradient noise, nonmonotone fractal stepsize schedules that accelerate deterministic gradient descent offer no improvement in worst-case expected final suboptimality.
 
 %% list of keywords seperated by comma
-\keywords{Johns Hopkins, PhD, Masters, dissertation, thesis \LaTeX, template.}
+
 
 
 %%%%  committee members (add it right after the abstract w/o page break)
@@ -14,27 +19,16 @@
 
     %% if you have co-advisor, add here w/ \vspace{0.1in} as shown below
     %% alternatively you can use minipage environment to put side-by-side
-    \section*{Primary reader and thesis advisor}
-    
-    Dr. Chuck Darwin \\
-    Professor\\
-    Department of Biology\\
-    Johns Hopkins University, Baltimore MD 
+   \section*{Primary reader and thesis advisor}
+
+Dr. Benjamin Grimmer \\
+Assistant Professor \\
+Department of Applied Mathematics and Statistics \\
+Whiting School of Engineering \\
+Johns Hopkins University, Baltimore, MD
 
 
-    \section*{Secondary readers}
-    
-    Dr. Stewart Hawking\\
-    Professor\\
-    Department of Biology \\
-    Johns Hopkins University, Baltimore, MD 
-    
-    \vspace{0.1in}
-    
-    Dr. Jimmy Watson \\
-    Professor\\
-    Department of Biology \\
-    Johns Hopkins University, Baltimore, MD 
+
 
     %% you can add more readers if you have them on your committee 
     %% use \vspace{0.1in} in between members for clarity
