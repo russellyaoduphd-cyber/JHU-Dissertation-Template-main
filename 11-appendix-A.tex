@@ -384,13 +384,17 @@ T_k(1-\alpha_k)-T_{k+1}
 
 \section{Verification of the Certificate Identity}
 Observe that \eqref{eq:certificate-identity} is affine in $F$ and $G$. We therefore prove Proposition~\ref{prop:certificate-identity} by matching the coefficients on the two sides: it suffices to verify agreement of the constant and function-value terms, together with the coefficients of all squared-norm and inner-product terms represented in $G$.
-\subsection{Verification of Constant Terms}
+
+\noindent\textbf{Verification of Constant Terms}
+\par\nopagebreak[4]
 The constant terms agree, since their correspondence amounts to
 \[\tau D^2+\sum_{k=0}^{N-1}\eta_k\sigma^2= \frac{D^2}{2T_0}
 +\frac{\sigma^2}{2}\sum_{k=0}^{N-1}\frac{h_k^2}{T_{k+1}}, \]
 which follows immediately from
 \[ \tau=\frac{1}{2T_0}, \qquad \eta_k=\frac{h_k^2}{2T_{k+1}}. \]
-\subsection{Verification of Function-Value Terms}
+
+\noindent\textbf{Verification of Function-Value Terms}
+\par\nopagebreak[4]
 Only the interpolation constraints depend on $F$. For $j=0,\ldots,N-1$, the coefficient of $f_j-f_\star$ is
 \[\sum_{i=j+1}^{N}\lambda_{j,i}-\lambda_{\star,j}-\sum_{i=0}^{j-1}\lambda_{i,j}.\]
 For $j\ge1$, Lemma~\ref{lem:lambda-partial-sum} with $i=j-1$ gives
@@ -402,10 +406,14 @@ For $j=N$, Lemma~\ref{lem:lambda-partial-sum} with $i=N-1$, together with $\alph
 \[\lambda_{\star,N}+\sum_{i=0}^{N-1}\lambda_{i,N}=1.\]
 Thus the coefficient of $f_N-f_\star$ is $-1$, and the function-value terms reduce to
 \[-(f_N-f_\star),\] as required.
-\subsection{Verification of $\|x_0-x_\star\|^2$}
+
+\noindent\textbf{Verification of $\|x_0-x_\star\|^2$}
+\par\nopagebreak[4]
 For the remainder of this section, standard basis vectors of $\mathbb R^{N+1}$ are indexed from $1$, consistently with the entries of $M_N$. We next consider the coefficient of $\|x_0-x_\star\|^2$. It receives contributions from $\tau\mathcal R(F,G)$ and $\langle Z,G\rangle$. Since the column of $B_N$ corresponding to $x_0-x_\star$ is $e_1$, Lemma~\ref{lem:gram-kernel} gives
 \[-\tau+(M_N)_{1,1}=-\frac{1}{2T_0}+\frac{1}{2T_0}=0.\]
-\subsection{Verification of $\langle g_i,x_0-x_\star\rangle$}
+
+\noindent\textbf{Verification of $\langle g_i,x_0-x_\star\rangle$}
+\par\nopagebreak[4]
 Next consider $\langle g_i,x_0-x_\star\rangle$. The interpolation term $\lambda_{\star,i}\mathcal Q_{\star,i}$ contributes $\lambda_{\star,i}$, while the remaining contribution comes from $\langle Z,G\rangle$. The columns of $B_N$ corresponding to $g_i$ are
 \[
 \begin{aligned}
@@ -422,25 +430,33 @@ Using Lemma~\ref{lem:gram-kernel}, the contribution from $\langle Z,G\rangle$ is
 =-\displaystyle\prod_{m=0}^{N-1}(1-\alpha_m),&i=N,
 \end{cases} \]
 which equals $-\lambda_{\star,i}$ in each case. Hence the coefficient of $\langle g_i,x_0-x_\star\rangle$ is zero.
-\subsection{Verification of $\langle\epsilon_k,x_0-x_\star\rangle$}
+
+\noindent\textbf{Verification of $\langle\epsilon_k,x_0-x_\star\rangle$}
+\par\nopagebreak[4]
 We next consider $\langle\epsilon_k,x_0-x_\star\rangle$. Its coefficient receives contributions from $\xi_k\mathcal X_{k,0}(F,G)$ and $\langle Z,G\rangle$. The column of $B_N$ corresponding to $\epsilon_k$ is
 \[ -\frac{h_k}{T_{k+1}}e_{k+2}. \]
 Therefore, by Lemma~\ref{lem:gram-kernel}, the contribution from $\langle Z,G\rangle$ is
 \[-\frac{2h_k}{T_{k+1}}(M_N)_{1,k+2} =-\frac{h_k}{T_{k+1}}\prod_{m=0}^{k}(1-\alpha_m) =-\xi_k.\]
 Hence the coefficient of $\langle\epsilon_k,x_0-x_\star\rangle$ is zero.
-\subsection{Verification of $\|\epsilon_k\|^2$}
+
+\noindent\textbf{Verification of $\|\epsilon_k\|^2$}
+\par\nopagebreak[4]
 For $\|\epsilon_k\|^2$, the two contributions come from $\eta_k\mathcal S_k(F,G)$ and $\langle Z,G\rangle$. Using the same column of $B_N$ and Lemma~\ref{lem:gram-kernel},
 \[ \frac{h_k^2}{T_{k+1}^2}(M_N)_{k+2,k+2} =\frac{h_k^2}{2T_{k+1}}
 =\eta_k. \]
 Thus the coefficient of $\|\epsilon_k\|^2$ is
 \[ -\eta_k+\eta_k=0. \]
-\subsection{Verification of $\langle\epsilon_\ell,\epsilon_k\rangle$}
+
+\noindent\textbf{Verification of $\langle\epsilon_\ell,\epsilon_k\rangle$}
+\par\nopagebreak[4]
 Finally, for $0\le\ell<k\le N-1$, the coefficient of $\langle\epsilon_\ell,\epsilon_k\rangle$ receives contributions from $\nu_{\ell,k}\mathcal E_{k,\ell}(F,G)$ and $\langle Z,G\rangle$. By Lemma~\ref{lem:gram-kernel},
 \[ \frac{2h_\ell h_k}{T_{\ell+1}T_{k+1}} (M_N)_{\ell+2,k+2}
 = \frac{h_\ell h_k}{T_{k+1}} \prod_{m=\ell+1}^{k}(1-\alpha_m) =-\nu_{\ell,k}. \]
 Hence the coefficient of $\langle\epsilon_\ell,\epsilon_k\rangle$ is zero.
 
-\subsection{Verification of $\|g_i\|^2$}
+
+\noindent\textbf{Verification of $\|g_i\|^2$}
+\par\nopagebreak[4]
 We next consider the coefficient of $\|g_i\|^2$. For $0\le i\le N-1$, the interpolation terms contribute
 \[
 -\frac12\left(\lambda_{\star,i}+\sum_{p=0}^{i-1}\lambda_{p,i}+\sum_{j=i+1}^{N}\lambda_{i,j}\right)=-\alpha_i,
@@ -459,7 +475,9 @@ T_0^2(M_N)_{1,1}-2T_0(M_N)_{1,2}+(M_N)_{2,2}
 (M_N)_{N+1,N+1}=\dfrac12,&i=N,
 \end{cases}\]
 where we used $T_{i+1}=T_i-2h_i$ and Lemma~\ref{lem:T-alpha}. Hence the coefficient of $\|g_i\|^2$ is zero for every $i=0,\ldots,N$.
-\subsection{Verification of $\langle g_i,g_j\rangle$}
+
+\noindent\textbf{Verification of $\langle g_i,g_j\rangle$}
+\par\nopagebreak[4]
 Consider $0\le i<j\le N$. From the interpolation constraints, the terms $-\langle g_j,x_p-x_j\rangle$ contribute whenever $p=\star$ or $0\le p\le i$, while the squared-gradient term in $\mathcal Q_{i,j}$ contributes $\lambda_{i,j}$. Hence, by Lemma~\ref{lem:lambda-partial-sum},
 \[\begin{aligned}
 &-h_i\left(\lambda_{\star,j}+\sum_{p=0}^{i}\lambda_{p,j}\right)+\lambda_{i,j}\\
@@ -490,7 +508,9 @@ where the last equality follows from Lemma~\ref{lem:T-alpha}. The boundary cases
 Using $\alpha_N=1$, these expressions have the same unified form
 \[ (h_i-\alpha_i)\alpha_j\prod_{m=i+1}^{j-1}(1-\alpha_m). \]
 Thus the interpolation and Gram contributions cancel, and the coefficient of $\langle g_i,g_j\rangle$ is zero for every $0\le i<j\le N$.
-\subsection{Verification of $\langle g_i,\epsilon_k\rangle$}
+
+\noindent\textbf{Verification of $\langle g_i,\epsilon_k\rangle$}
+\par\nopagebreak[4]
 It remains to consider $\langle g_i,\epsilon_k\rangle$, where $0\le i\le N$ and $0\le k\le N-1$. We distinguish whether $g_i$ belongs to the history available at time $k$.
 
 First suppose $0\le i\le k$. The interpolation constraints do not contribute, since $x_p-x_i$ only involves noise terms $\epsilon_0,\ldots,\epsilon_{i-1}$. The equality constraint $\mathcal G_{k,i}(F,G)=0$ contributes $\mu_{i,k}$. For $i=0$, Lemmas~\ref{lem:gram-kernel} and~\ref{lem:T-alpha} give the contribution from $\langle Z,G\rangle$ as
