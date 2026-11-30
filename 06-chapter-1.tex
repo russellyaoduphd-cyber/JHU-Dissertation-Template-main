@@ -2,6 +2,27 @@
 
 \section{Background and Motivation}
 % Introduce SGD, last-iterate guarantees, and the design of fixed stepsize schedules.
+Stochastic optimization plays an important role in modern machine learning and data science. Many problems in these fields can be formulated as minimizing an objective function defined over a large collection of data samples. For instance, consider an empirical risk minimization problem of the form
+
+$$\min_{x\in\mathbb R^d} f(x):=\frac{1}{m}\sum_{i=1}^{m}f_i(x),$$
+
+where each $f_i$ represents the loss associated with an individual data sample. Problems of this form arise naturally in applications such as linear regression and logistic regression.
+
+When the number of data samples is large, computing the exact gradient of the objective at every iteration can be computationally expensive. An alternative is to randomly select a single data sample or a small subset of the dataset and compute a gradient estimate using only the selected samples. This gives rise to stochastic gradient descent (SGD), in which the algorithm iterates using stochastic estimates of the objective gradient rather than the exact gradient itself. Although many variations of SGD have been developed, including momentum, averaging, and extrapolation schemes, we study the method in its simplest form.
+
+**Stepsize Selection.** One of the most fundamental questions when implementing SGD is how to choose the stepsize at each iteration. In deterministic gradient descent, a larger stepsize can allow the algorithm to make faster progress toward a minimizer. In the stochastic setting, however, increasing the stepsize also amplifies the effect of gradient noise on the iterates. On the other hand, using excessively small stepsizes may prevent the algorithm from making sufficient progress within a given iteration budget.
+
+These competing effects motivate the use of nonconstant stepsize schedules. In particular, it is natural to consider larger stepsizes in the early iterations to make progress from the initialization, followed by smaller stepsizes to reduce the influence of noise near the end of the algorithm. While this intuition motivates many commonly used stepsize schedules, it does not directly answer how large the stepsizes should be or how quickly they should decrease.
+
+**Exact Worst-Case Analysis.** A common approach to studying optimization algorithms is to establish convergence guarantees describing how the optimization error decreases as the number of iterations increases. Such guarantees are often expressed in terms of asymptotic convergence rates. However, two stepsize schedules with the same asymptotic convergence rate may provide substantially different worst-case guarantees for a finite iteration budget. Moreover, comparing upper bounds alone does not necessarily reveal which schedule has better worst-case performance, since these bounds may differ in their tightness.
+
+Rather than seeking a convergence guarantee for a particular stepsize schedule, we aim to characterize the exact worst-case performance of SGD as a function of the entire stepsize sequence. By exact, we mean that the convergence guarantee is accompanied by a matching problem instance attaining the bound.
+
+Such a characterization not only establishes the limitations of SGD for a given stepsize schedule but also provides a means of designing stepsizes. Once the exact worst-case performance is known, the problem of choosing stepsizes can itself be formulated as an optimization problem.
+
+**Performance Estimation Problems.** A systematic framework for obtaining such exact analyses is provided by Performance Estimation Problems (PEPs), which formulate the worst-case performance of an optimization algorithm as an optimization problem over a prescribed class of problem instances. For certain classes of problems, this formulation admits a tractable semidefinite programming representation or relaxation.
+
+In this thesis, we build upon the stochastic PEP framework to study the final-iterate performance of SGD for smooth convex minimization under conditionally zero-mean gradient noise with bounded variance. Our primary goals are to obtain an exact worst-case characterization and to determine the stepsize schedule that minimizes this worst-case performance.
 
 \section{Related Work}\label{sec:related}
 % Adapt the related-work subsection of main.tex; distinguish deterministic and stochastic results.
