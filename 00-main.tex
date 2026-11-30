@@ -174,7 +174,7 @@
 
 %%%% BIBLIOGRAPHIC PACKAGE (change the style or other options if you need to)
 %% Numeric bracket citations, with references sorted by author (as in the paper)
-\usepackage[backend=biber, defernumbers=true, style=numeric-comp, sorting=nyt, maxnames=99,
+\usepackage[backend=biber, style=numeric-comp, sorting=nyt, maxnames=99,
      date=year, isbn=false, url=false, doi=true]{biblatex}
 
 %% APA style
@@ -271,7 +271,7 @@
 
 
 %%%% BIBLATEX: bibliography package settings
-\addbibresource{\BibFileName}           % name of the bib file 
+\addbibresource{thesis.bib}             % explicit bibliography resource
 % \DeclareFieldFormat{titlecase}{\MakeSentenceCase*{#1}}
 \AtBeginBibliography{\urlstyle{rm}}     % roman font family for URL (DOI)
 \AtBeginBibliography{\vspace*{8pt}}     % add space for single-spaced bib text
