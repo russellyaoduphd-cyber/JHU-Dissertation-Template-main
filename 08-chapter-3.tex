@@ -1,17 +1,372 @@
 \chapter{Exact Worst-Case Performance of Stochastic Gradient Descent}\label{chap:exact-performance}
 
 \section{Exact Worst-Case Characterization}
-% From main.tex, Introduction: state the main theorem and distinguish the upper- and lower-bound assumptions.
+
+Our main result exactly solves the PEP in~\eqref{eq:PEP} for SGD with any schedule of stepsizes $h\in\mathbb{R}^N$ in the short step regime $[0,1.5]^N$, provided $d\geq N+1$. In short, we find that
+\begin{equation} \label{eq:pep-value}
+    \mathtt{PEP}(h,L,D,\sigma^2) = \frac{LD^2}{
+        2\left(1+2R_0\right)
+        }
+        +
+        \frac{\sigma^2}{2L}
+        \sum_{j=0}^{N-1}
+        \frac{h_j^2}{
+        1+2R_{j+1}
+        }
+\end{equation}
+where $R_n = \sum_{i=n}^{N-1} h_i$ denotes the total remaining stepsize length at iteration $n$ with $R_N=0$. Specializing to $\sigma=0$, the first term above provides the exact worst-case of deterministic gradient descent in the short step regime---matching the numerically supported conjecture of~\cite[Section 4.4.1]{Daccache2019}. For example,~\eqref{eq:pep-value} recovers the deterministic constant stepsize $h\in [0,1]$ analysis of~\cite{drori2014performance}. The second term above then captures the effect of the noise at each iteration $j$ on the final iterate.
+
+In particular, our convergence upper bound applies for problems in any dimension, only requiring the short step assumption, and our convergence lower bound applies for any nonnegative stepsizes, only requiring the large dimension assumption. When both hold, the two bounds agree, providing the above exact worst-case characterization. The following theorem formalizes this.
+
+\begin{theorem} \label{thm:main-rate}
+    For any iteration budget $N\geq 1$, stepsizes $h\in [0,1.5]^N$, and problem parameters $L,D>0$, $\sigma^2\geq 0$, the SGD method~\eqref{eq:SGD} applied to any problem instance $(x_0,f,P_0,\dots,P_{N-1})\in\mathtt{P}(L,D,\sigma^2)$ has
+    \begin{equation*}
+        \mathbb{E}_{\epsilon} \left[f(x_N)\right] - f_\star \leq \frac{LD^2}{
+        2\left(1+2R_0\right)
+        }
+        +
+        \frac{\sigma^2}{2L}
+        \sum_{j=0}^{N-1}
+        \frac{h_j^2}{
+        1+2R_{j+1}
+        }.
+    \end{equation*}
+    Moreover, for any stepsizes $h\in \mathbb{R}_+^N$, if $d\geq N+1$, there exists a problem instance with
+    \begin{equation*}
+        \mathbb{E}_{\epsilon} \left[f(x_N)\right] - f_\star = \frac{LD^2}{
+        2\left(1+2R_0\right)
+        }
+        +
+        \frac{\sigma^2}{2L}
+        \sum_{j=0}^{N-1}
+        \frac{h_j^2}{
+        1+2R_{j+1}
+        }.
+    \end{equation*}
+\end{theorem}
+Note that the high-dimensionality assumption $d\geq N+1$ is standard in the dimension-independent analysis of first-order methods~\cite{nemirovsky1983problem}. As mentioned above, this assumption is also common within the PEP literature.
+
+Section~\ref{sec:UB} proves the claimed upper bound on final expected suboptimality via a short inductive argument. There we provide an interpretation of this tight proof as iteratively building expected suboptimality guarantees on a sequence of Moreau envelopes.
+Section~\ref{sec:LB} proves the matching lower bound in our main theorem by constructing an attaining worst-case objective and collection of distributions. In fact, there we show a stronger result: every realization of the noise vectors $\epsilon_0,\dots,\epsilon_{N-1}$ on our constructed worst-case problem instance attains the above equality.
 
 \section{Proof of the Upper Bound}\label{sec:UB}
-% From main.tex, Section 2: short steps in [0,1.5]^N; no dimension restriction.
+
 \subsection{Inductive Hypothesis and Base Case}
+
+We prove the claimed upper bound on final expected suboptimality by showing that SGD maintains the nonnegativity of a certain inductive hypothesis $\mathcal H_n$ at each iteration. We use the notation and expected interpolation quantities introduced in Section~\ref{sec:interpolation-moments}.
+
+For notational ease, we define the following quantities based on any given schedule of stepsizes
+\begin{equation*}
+R_n=\sum_{j=n}^{N-1}h_j,\qquad
+\alpha_n=\frac{h_n}{2R_n},\qquad \alpha_N=1
+\end{equation*}
+for $n=0,\dots,N-1$. Throughout our upper bounding proof, we assume $h\in[0,1.5]^N$ but make no assumption on the dimension $d$ of the given problem instance. As an edge case, we set $\alpha_n=0$ when $n<N$ and $R_n=0$. Empty sums and products are zero and one, respectively.
+
+Our convergence proof will make use of the inequalities~\eqref{eq:expected-interpolation} with associated weights of
+\begin{equation*}
+\begin{aligned}
+\lambda_{\star,j}&=\alpha_j\prod_{m=0}^{j-1}(1-\alpha_m),\\
+\lambda_{i,j}&=\alpha_i\alpha_j
+                 \prod_{m=i+1}^{j-1}(1-\alpha_m)\quad \forall 0\leq i<j\leq N.
+\end{aligned}
+\end{equation*}
+
+While SGD runs, we define our inductive hypothesis $\mathcal{H}_n\geq 0$ in terms of the auxiliary vector
+\begin{equation}\label{eq:inductive-y}
+    y_n=\left[\prod_{m=0}^{n-1}(1-\alpha_m)\right]x_\star
+      +\sum_{i=0}^{n-1}\alpha_i
+        \prod_{m=i+1}^{n-1}(1-\alpha_m)(x_i-g_i/L).
+\end{equation}
+Equivalently, this auxiliary sequence can be recursively defined by $y_{n+1}=(1-\alpha_n)y_n + \alpha_n(x_n - g_n/L)$ with $y_0=x_\star$.
+For each $n=0,\ldots,N$, we define our inductive hypothesis by the quantity
+\begin{equation}\label{eq:inductive-H}
+\begin{aligned}
+\mathcal H_n={}&\frac{LD^2}{2(1+2R_0)}
+  +\frac{\sigma^2}{2L}\sum_{j=0}^{n-1}\frac{h_j^2}{1+2R_{j+1}}\\
+&-\sum_{i=0}^{n-1}\alpha_i\prod_{m=i+1}^{n-1}(1-\alpha_m)
+      \mathbb{E}\left[f_i-f_\star-\tfrac{1}{2L}\|g_i\|^2\right]
+\\&-\frac{L}{2(1+2R_n)}
+      \mathbb{E}\|x_n-y_n\|^2.
+\end{aligned}
+\end{equation}
+The main work in our proof (Lemma~\ref{lem:inductive-step}) will establish nonnegativity of each successive $\mathcal{H}_{n}$ by writing it as a nonnegative combination of $\mathcal{H}_{n-1}$ and quantities assumed to be nonnegative.
+
+
+Observing that the last term of~\eqref{eq:inductive-H} subtracts a squared term, the inequality $\mathcal{H}_n \geq 0$ implies an upper bound on a nonnegative weighted sum of objective gap-like\footnote{Noting that the descent lemma ensures a deterministic gradient descent step would find an objective value at most $f_i - \frac{1}{2L}\|g_i\|^2$, these terms are each nonnegative, expressing bounds on the objective gap one deterministic step ahead.} terms $\mathbb{E}\left[f_i-f_\star-\tfrac{1}{2L}\|g_i\|^2\right]$. Namely, one can directly read this induction as ensuring
+\begin{equation*}
+\begin{aligned}
+    &\sum_{i=0}^{n-1}\alpha_i\prod_{m=i+1}^{n-1}(1-\alpha_m)
+      \mathbb{E}\left[f_i-f_\star-\tfrac{1}{2L}\|g_i\|^2\right]\\
+    &\qquad\leq \frac{LD^2}{2(1+2R_0)}
+  +\frac{\sigma^2}{2L}\sum_{j=0}^{n-1}\frac{h_j^2}{1+2R_{j+1}}.
+\end{aligned}
+\end{equation*}
+Section~\ref{subsec:moreau-view} provides a more insightful interpretation of the hypothesis $\mathcal{H}_n \geq 0$. There we show that it provides a bound on suboptimality for an associated Moreau envelope at each iteration.
+
+\begin{lemma}\label{lem:inductive-base}
+The initial hypothesis satisfies
+\begin{equation*}
+\mathcal H_0=\frac{L(D^2-\|x_0-x_\star\|^2)}{2(1+2R_0)}\ge0.
+\end{equation*}
+\end{lemma}
+\begin{proof}
+    Equation~\eqref{eq:inductive-y} gives $y_0=x_\star$. Both sums in~\eqref{eq:inductive-H} are empty at $n=0$, giving the
+    stated formula. Nonnegativity follows from the assumed $\|x_0-x_\star\|\le D$.
+\end{proof}
+
 \subsection{Inductive Step and Final-Iterate Guarantee}
+
+\begin{lemma}\label{lem:inductive-step}
+For every $n=1,\ldots,N$, the following identity holds
+\begin{equation}\label{eq:inductive-increment}
+\begin{aligned}
+\mathcal H_n={}&\mathcal H_{n-1}
+ +\lambda_{\star,n-1}\mathcal Q_{\star,n-1}
+ +\sum_{i=0}^{n-2}\lambda_{i,n-1}\mathcal Q_{i,n-1}\\
+&+\frac{h_{n-1}^2}{2L(1+2R_n)}
+       \left(\sigma^2-\mathbb E\|\epsilon_{n-1}\|^2\right)
+\\&+\frac{L\alpha_{n-1}(2-h_{n-1}-\alpha_{n-1})}
+          {2(1+2R_{n-1})(1+2R_n)}
+       \mathbb E\left\|
+          x_{n-1}-y_{n-1}
+          -\frac{1+2R_{n-1}}{L}g_{n-1}\right\|^2.
+\end{aligned}
+\end{equation}
+Since every added term above is nonnegative when $h\in [0,1.5]^N$,
+$\mathcal H_{n-1}\geq0$ implies $\mathcal H_n\geq0$.
+\end{lemma}
+\begin{proof}
+    The definition of $y_n$ and the SGD update give
+    \begin{equation}\label{eq:inductive-y-update}
+    x_n-y_n=(1-\alpha_{n-1})(x_{n-1}-y_{n-1})
+       -\frac{h_{n-1}-\alpha_{n-1}}{L}g_{n-1}
+       -\frac{h_{n-1}}{L}\epsilon_{n-1}.
+    \end{equation}
+    The first two terms are measurable before $\epsilon_{n-1}$ is drawn.
+    Conditional zero mean therefore gives
+    \begin{equation}\label{eq:inductive-noise}
+    \begin{aligned}
+    \mathbb E\|x_n-y_n\|^2
+       ={}&\mathbb E\left\|
+       (1-\alpha_{n-1})(x_{n-1}-y_{n-1})
+                  -\frac{h_{n-1}-\alpha_{n-1}}{L}g_{n-1}\right\|^2\\
+       &+\frac{h_{n-1}^2}{L^2}\mathbb E\|\epsilon_{n-1}\|^2.
+    \end{aligned}
+    \end{equation}
+
+    Since $\prod_{m=0}^{k-1}(1-\alpha_m)
+    +\sum_{i=0}^{k-1}\alpha_i\prod_{m=i+1}^{k-1}(1-\alpha_m)=1$,
+    expanding the interpolation terms using~\eqref{eq:inductive-y} yields,
+    for every $k=0,\ldots,N$,
+    \begin{align}
+    \lambda_{\star,k}\mathcal Q_{\star,k}
+      +\sum_{i=0}^{k-1}\lambda_{i,k}\mathcal Q_{i,k}
+      =\alpha_k\mathbb{E}\bigg[
+      &\sum_{i=0}^{k-1}\alpha_i\prod_{m=i+1}^{k-1}(1-\alpha_m)
+        \left(f_i-f_\star-\tfrac{1}{2L}\|g_i\|^2\right)
+        \nonumber\\
+      &-(f_k-f_\star)
+          +\langle g_k,x_k-y_k\rangle
+          -\tfrac{1}{2L}\|g_k\|^2
+       \bigg]. \label{eq:inductive-interpolation}
+    \end{align}
+    When subtracting~\eqref{eq:inductive-H} at successive indices, every
+    old weight acquires a factor $1-\alpha_{n-1}$. Using
+    \eqref{eq:inductive-noise} and~\eqref{eq:inductive-interpolation}
+    with $k=n-1$,
+    the claimed increment thus reduces to the single quadratic identity
+    \begin{equation}\label{eq:inductive-square}
+    \begin{aligned}
+    &\frac{L}{2(1+2R_{n-1})}
+       \|x_{n-1}-y_{n-1}\|^2\\
+    &\quad-\frac{L}{2(1+2R_n)}\left\|
+       (1-\alpha_{n-1})(x_{n-1}-y_{n-1})
+         -\frac{h_{n-1}-\alpha_{n-1}}{L}g_{n-1}\right\|^2\\
+    &\quad-\alpha_{n-1}
+        \langle g_{n-1},x_{n-1}-y_{n-1}\rangle
+        +\frac{\alpha_{n-1}}{L}\|g_{n-1}\|^2\\
+    &\qquad=
+     \frac{L\alpha_{n-1}(2-h_{n-1}-\alpha_{n-1})}
+          {2(1+2R_{n-1})(1+2R_n)}
+     \left\|
+       x_{n-1}-y_{n-1}
+       -\frac{1+2R_{n-1}}{L}g_{n-1}
+     \right\|^2.
+    \end{aligned}
+    \end{equation}
+    Expanding the two sides above proves this identity, using that
+    $1+2R_n=1+2R_{n-1}-2h_{n-1}$ and
+    $(1+2R_{n-1})\alpha_{n-1}=h_{n-1}+\alpha_{n-1}$.
+    This proves the inductive identity~\eqref{eq:inductive-increment}.
+
+    Finally, note that $0\le\alpha_{n-1}\le1/2$ and $h_{n-1}\le3/2$.
+    These range bounds ensure the nonnegativity of
+    $\alpha_{n-1}(2-h_{n-1}-\alpha_{n-1})\ge0$.
+    All the other added terms are nonnegative by assumption, altogether
+    establishing that the nonnegativity of $\mathcal{H}_n$ is
+    inductively maintained.
+\end{proof}
+
+Having established $\mathcal H_n\geq0$ for every $n=0,\dots,N$, the claimed sharp upper bound for SGD at $n=N$ follows from the identity
+\begin{equation}\label{eq:inductive-terminal}
+\begin{aligned}
+&\frac{LD^2}{2(1+2R_0)}
+ +\frac{\sigma^2}{2L}\sum_{j=0}^{N-1}\frac{h_j^2}{1+2R_{j+1}}
+ -\mathbb E[f_N-f_\star]\\
+&\qquad=\mathcal H_N+\lambda_{\star,N}\mathcal Q_{\star,N}
+ +\sum_{i=0}^{N-1}\lambda_{i,N}\mathcal Q_{i,N}\\
+&\qquad\quad+\tfrac{L}{2}\mathbb E\left\|
+    x_N-y_N-\frac{g_N}{L}\right\|^2.
+\end{aligned}
+\end{equation}
+Since each term of the right-hand-side is nonnegative, so is the left-hand-side, providing the claimed rate.
+
 \subsection{Moreau Envelope Interpretation of the Inductive Hypothesis}\label{subsec:moreau-view}
 
+As a final remark on this convergence proof, we note that one can interpret the inductive hypothesis in terms of Moreau envelopes. Namely, for any $\tau>0$, denote the associated Moreau envelope by
+\begin{equation*}
+    f_\tau(y) = \min_x \left\{f(x) + \frac{1}{2\tau}\|x-y\|^2\right\},
+\end{equation*}
+with the convention $f_0(y)=f(y)$.
+
+Suppose $\mathcal{H}_n \geq 0$ and consider the values $\tau_n = 2R_n/L$, setting $\tau_N=0$.
+Note that the weights in~\eqref{eq:inductive-y} for $y_n$ are nonnegative and sum to one. Applying the smooth convex interpolation condition between an arbitrary point $x$ and each of $x_\star,x_0,\dots,x_{n-1}$, taking the corresponding weighted sum, and completing the square gives
+\begin{align*}
+    f(x)-f_\star
+    \leq{}&
+    \sum_{i=0}^{n-1}\alpha_i
+        \prod_{m=i+1}^{n-1}(1-\alpha_m)
+        \left(f_i-f_\star-\tfrac{1}{2L}\|g_i\|^2\right) +\frac{L}{2}\|x-y_n\|^2\\
+    &
+    -\frac{L}{2}
+        \left\|x-y_n-\frac{\nabla f(x)}{L}\right\|^2.
+\end{align*}
+Dropping the final nonpositive term provides a quadratic upper bound on $f$. Taking the Moreau envelope of this upper bound with parameter $\tau_n$ therefore gives
+\begin{equation*}
+    f_{\tau_n}(x_n)-f_\star
+    \leq
+    \sum_{i=0}^{n-1}\alpha_i
+        \prod_{m=i+1}^{n-1}(1-\alpha_m)
+        \left(f_i-f_\star-\tfrac{1}{2L}\|g_i\|^2\right)
+    +\frac{L}{2(1+L\tau_n)}\|x_n-y_n\|^2.
+\end{equation*}
+This inequality also holds when $\tau_n=0$ by the stated convention.
+
+With these values, the assumed nonnegativity of $\mathcal{H}_n$ ensures that
+\begin{align*}
+    \mathbb{E}\left[f_{\tau_n}(x_n)\right]-f_\star
+    \leq{}&
+    \sum_{i=0}^{n-1}\alpha_i
+        \prod_{m=i+1}^{n-1}(1-\alpha_m)
+        \mathbb{E}\left[
+            f_i-f_\star-\tfrac{1}{2L}\|g_i\|^2
+        \right]\\
+    &\quad+\frac{L}{2(1+2R_n)}\mathbb{E}\|x_n-y_n\|^2\\
+    ={}&
+    \frac{LD^2}{2(1+2R_0)}
+    +\frac{\sigma^2}{2L}
+        \sum_{j=0}^{n-1}\frac{h_j^2}{1+2R_{j+1}}
+    -\mathcal{H}_n\\
+    \leq{}&
+    \frac{LD^2}{2(1+2R_0)}
+    +\frac{\sigma^2}{2L}
+        \sum_{j=0}^{n-1}\frac{h_j^2}{1+2R_{j+1}}.
+\end{align*}
+Hence the inductive hypothesis maintains an upper bound on the expected suboptimality of the associated Moreau envelope at the current iterate.
+
+Notice that as $n$ grows, the parameter $\tau_n$ decreases to zero, making the Moreau envelope $f_{\tau_n}$ approach the original objective $f$. At iteration $n=N$, one has $\tau_N=0$, making these actually equal. As a result, this induction ultimately gives the claimed upper bound for SGD as
+\begin{equation*}
+    \mathbb{E}[f_N]-f_\star
+    =
+    \mathbb{E}\left[f_{\tau_N}(x_N)\right]-f_\star
+    \leq
+    \frac{LD^2}{2(1+2R_0)}
+    +\frac{\sigma^2}{2L}
+        \sum_{j=0}^{N-1}\frac{h_j^2}{1+2R_{j+1}}.
+\end{equation*}
+
 \section{Proof of the Matching Lower Bound}\label{sec:LB}
-% From main.tex, Section 3: nonnegative stepsizes and dimension d >= N+1.
+
 \subsection{Construction of the Worst-Case Problem Instance}
+
+We construct our adversarial problem instance in dimension $d\geq N+1$ as follows:
+Denote the $L$-smooth Huber function parameterized by a scalar $a\geq 0$ by
+\begin{equation*}
+    H_a(z) = \begin{cases}
+        \frac{L}{2}|z|^2 & \text{if } |z|\leq a\\
+        L a|z| - \frac{L}{2}a^2 & \text{otherwise}.
+    \end{cases}
+\end{equation*}
+Note the degenerate case of $a=0$ has $H_0(z)=0$.
+Let $e_0,e_1,\dots,e_N$ denote a collection of $N+1$ orthogonal unit vectors (which exist by the assumption that $d\geq N+1$). Define our constructed problem instance's initialization $x_0 = De_0$.
+Define our noise distributions at each iteration $n=1,\dots,N$ by the mutually independent Rademacher distributions
+\begin{equation} \label{eq:hard-distributions}
+   \epsilon_{n-1} \sim P_{n-1}, \qquad \epsilon_{n-1} = \begin{cases}
+        + \sigma e_n & \text{with probability }1/2\\
+        - \sigma e_n & \text{with probability }1/2.
+    \end{cases}
+\end{equation}
+Define our objective function by
+\begin{equation} \label{eq:hard-function}
+    f(x) = \sum_{i=0}^N H_{a_i}(\langle e_i, x\rangle)
+\end{equation}
+with $a_0 = \frac{D}{1+2 R_0}$ and $a_n = \frac{\sigma h_{n-1}}{
+L\left(1+2R_n\right)
+}$ for $n=1,\dots,N$.
+
 \subsection{Feasibility of the Construction}
+
+The following lemma verifies this construction is indeed feasible for any choice of the parameters $L,D,\sigma^2 >0$.
+\begin{lemma}
+    The problem instance $\mathtt{p}$ defined by $x_0=De_0$, $f$ as in~\eqref{eq:hard-function}, and distributions $P_n$ as in~\eqref{eq:hard-distributions} is feasible, i.e., $\mathtt{p}\in\mathtt{P}(L,D,\sigma^2)$.
+\end{lemma}
+\begin{proof}
+    First, observe that the function $f$ is minimized at the origin $x_\star=0$, having $f_\star=0$. Then, one can verify the needed initial condition as $\|x_0-x_\star\|=\|De_0\|=D$. The needed conditions for each noise distribution $P_n$ of zero-mean and $\sigma^2$-bounded variance follow directly from its definition.
+    
+    All that remains is to verify that $f$ is convex and $L$-smooth. A simple calculation can verify that the Huber function $H_a$ is convex and $L$-smooth for any $a\geq 0$. Since $f$ is a sum of these Huber functions, it inherits their convexity. Moreover, applying the chain rule, the gradient of $f$ is given by
+    \begin{equation*}
+        \nabla f(x) = \sum_{i=0}^N H_{a_i}'(\langle e_i,x\rangle)e_i.
+    \end{equation*}
+    Then $L$-smoothness of $f$ follows from $L$-smoothness of each Huber function as
+    \begin{align*}
+        \|\nabla f(x)-\nabla f(y)\|^2 &= \|\sum_{i=0}^N (H_{a_i}'(\langle e_i,x\rangle) - H_{a_i}'(\langle e_i,y\rangle))e_i\|^2\\
+        &=\sum_{i=0}^N |H_{a_i}'(\langle e_i,x\rangle) - H_{a_i}'(\langle e_i,y\rangle)|^2\\
+        &\leq L^2\sum_{i=0}^N |\langle e_i, x-y\rangle|^2\\
+        &\leq L^2 \|x-y\|^2.
+    \end{align*}
+\end{proof}
+
 \subsection{Attainment of the Worst-Case Bound}
+
+We show that, for any realization of SGD applied to our constructed problem instance, the final objective gap equals the claimed bound. Taking expectations then proves the result.
+
+Consider any sequence of signs $s_{n}\in\{\pm 1\}$ for $n=1,\dots,N$, providing a realization of errors from $P_{n-1}$ of $\epsilon_{n-1} = s_n \sigma e_n$. The key observation here is that the objective $f$ is separable over the coordinate directions $e_0,\dots,e_N$. So the progression of gradient descent in direction $e_i$ only depends on $\langle e_i, x_n\rangle$ (and no other directions). Thus we can analyze each direction separately.
+
+First consider the direction $e_0$. Each error $\epsilon_{n-1}$ is orthogonal to this direction, so SGD amounts to applying gradient descent deterministically to minimize $H_{a_0}(\langle e_0, x \rangle)$. This is a standard example in the worst-case analysis of deterministic gradient descent~\cite{drori2014performance,taylor2017smooth,grimmer2025composing}. We claim inductively that every iteration $n=0,\dots,N$ has $\langle e_0, x_n\rangle \geq a_0$. At $n=0$, this is immediate as $D\geq a_0$. Inductively, this follows at some $n\geq 1$ as all prior iterations have derivative in direction $e_0$ of $H'_{a_0}(\langle e_0, x_{i}\rangle) = La_0$. So
+\begin{equation*}
+    \begin{aligned}
+    \langle e_0, x_n\rangle&=\langle e_0, x_0\rangle - \sum_{i=0}^{n-1} h_i a_0\\
+    &=a_0\left(1+2\sum_{i=0}^{N-1} h_i\right) - a_0 \sum_{i=0}^{n-1} h_i\\
+    &=a_0(1+R_0+R_n)\geq a_0
+    \end{aligned}
+\end{equation*}
+by noting $\langle e_0, x_0\rangle =D= a_0\left(1+2\sum_{i=0}^{N-1} h_i\right)$ from our choices of $x_0$ and $a_0$.
+
+In particular, the above calculation shows $\langle e_0, x_N\rangle = a_0(1+R_0)$. Hence, the final objective value on this first Huber function component is
+\begin{equation*}
+    \begin{aligned}
+H_{a_0}(\langle e_0,x_N\rangle)&=La_0|a_0(1+R_0)|-\frac{L}{2}a_0^2\\
+&=\frac{L}{2}a_0^2(1+2R_0)\\
+&=\frac{LD^2}{2(1+2R_0)}.
+\end{aligned}
+\end{equation*}
+
+The same calculations can be repeated on each component $e_1,\dots,e_N$. There, iterations $n=1,\dots,i-1$ have no effect on the $i$th component as $\langle e_i,x_n\rangle=0$. Then iteration $n=i$ will set $\langle e_i,x_i\rangle = -s_{i}\sigma h_{i-1}/L = -s_ia_i(1+2R_i)$. Thereafter, each iteration $n=i+1,\dots,N$ will perform deterministic gradient descent in this coordinate direction. Just as calculated above, gradient descent will always remain on the same (positive or negative) facet of the Huber function $H_{a_i}$, in particular having $\langle e_i,x_n\rangle = -s_ia_i(1+R_i+R_n)$. Continuing with the same calculation, this ensures the final iterate has 
+\begin{equation*}
+    H_{a_i}(\langle e_i,x_N\rangle) = \frac{\sigma^2}{2L}\frac{h_{i-1}^2}{1+2 R_{i}},
+\end{equation*}
+regardless of the sampled sign $s_i$. Summing over each coordinate $e_0,\dots,e_{N}$ shows the claimed lower bound is attained for every realization of the signs.
+
 \subsection{Extension to Negative Stepsizes}\label{sec:negative-steps}
+
+Finally, for any signed schedule $h$, consider the modified nonnegative schedule $h^+=(\max\{h_i,0\})_{i=0}^{N-1}$ and run both schedules with the same noise realization. Each nonconstant Huber component has the same initial or noise displacement. Thereafter, negative steps move away from zero, while positive steps translate both trajectories equally. Inductively, the iterates under $h$ remain on the same facet and at least as far from zero as under $h^+$. Noise at negative steps affects only components with $a_i=0$. Thus, $\mathtt{PEP}(h,L,D,\sigma^2)$ is at least the right-hand-side of~\eqref{eq:pep-value} evaluated at $h^+$.

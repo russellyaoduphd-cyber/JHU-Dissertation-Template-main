@@ -1,16 +1,178 @@
 \chapter{Minimax Optimal Stepsize Schedules}\label{chap:optimal-stepsizes}
 
 \section{The Minimax Stepsize Design Problem}
-% From main.tex, Section 1.1: minimize worst-case final expected suboptimality over fixed signed schedules.
+
+We next optimize the worst-case bound from Chapter~\ref{chap:exact-performance} over fixed schedules of stepsizes when $\sigma^2>0$. Consider
+\begin{equation} \label{eq:minimax-design}
+    r_\star(L,D,\sigma^2) = \min_{h\in\mathbb{R}^N} \max_{\mathtt{p} \in \mathtt{P}(L,D,\sigma^2)} \left\{\mathbb{E}_{\epsilon} \left[f(x_N)\right] - f_\star \right\}
+\end{equation}
+where we continue to suppress the dependence on the fixed values $N,d$. The above value $r_\star(L,D,\sigma^2)$ denotes the best-possible final guarantee any fixed schedule can provide. Stepsize schedules that attain the above minimum are called minimax optimal. 
+
+The nonnegative restriction of our main theorem's lower bounding statement is for ease in stating the result. If $d\geq N+1$, Section~\ref{sec:negative-steps} shows that the worst-case performance of any schedule $h$ (allowing negative stepsizes) is at least the right-hand-side of~\eqref{eq:pep-value} evaluated at $h^+=(\max\{h_i,0\})_{i=0}^{N-1}$. Hence, one has
+\begin{equation} \label{eq:minimized-LB}
+    r_\star(L,D,\sigma^2) \geq \min_{h\in\mathbb{R}^N_+} \left\{\frac{LD^2}{
+        2\left(1+2R_0\right)
+        }
+        +
+        \frac{\sigma^2}{2L}
+        \sum_{j=0}^{N-1}
+        \frac{h_j^2}{
+        1+2R_{j+1}
+        }\right\}.
+\end{equation}
+This minimization problem can be solved by observing that the stated objective is strictly convex in $h$ and possesses a unique stationary point in the interior of $\mathbb{R}^N_+$. In particular, the minimizing stepsize schedule is given by a system of equations setting the gradient equal to zero,
+\begin{equation}\label{eq:stationarity-stepsizes}
+    \nabla \left(\frac{LD^2}{
+        2\left(1+2R_0\right)
+        }
+        +
+        \frac{\sigma^2}{2L}
+        \sum_{j=0}^{N-1}
+        \frac{h_j^2}{
+        1+2R_{j+1}
+        }\right) (h^\star)= 0.
+\end{equation}
 
 \section{The Exactly Optimal Stepsize Schedule}
-% State the recurrence for the optimal schedule and its worst-case guarantee; retain the sufficient variance and dimension assumptions.
+
+To solve this system, consider the recurrence $c_{i+1}=c_i+c_i^2$ for $i=0,\dots,N-1$, setting $c_0$ as the unique positive solution to the equation
+\begin{equation*}
+c_0\prod_{i=0}^{N-1} \left(1+2c_i\right)^2 = \frac{L^2D^2}{\sigma^2}.
+\end{equation*}
+We claim the following stepsize schedule solves the necessary and sufficient optimality condition~\eqref{eq:stationarity-stepsizes}
+\begin{align}
+h_i^\star = c_i \prod_{k=i+1}^{N-1}\left(1+2c_k\right), \qquad i=0,\dots,N-1. \label{eq:optimal-steps}
+\end{align}
+Section~\ref{app:optimal-stepsizes-verification} verifies this zero gradient condition.
+Plugging these optimized stepsizes in provides a lower bound on the performance of SGD with any stepsize schedule. Namely, for any $L,D,\sigma^2>0$,
+\begin{equation} \label{eq:general-LB}
+    r_\star(L,D,\sigma^2) \geq  \sigma D \sqrt{c_0} - \frac{\sigma^2}{2L}c_N.
+\end{equation}
+
+Often these optimized stepsizes lie in the range $[0,1.5]^N$ where our matching upper bound theory applies. In particular, whenever the variance bound is not too small, $\sigma^2 \geq \frac{2}{3\sqrt{3}}\frac{L^2D^2}{\sqrt{N}}$, one has that $h^\star \in [0,1.5]^N$. Section~\ref{app:optimal-stepsizes-range} verifies this claimed bound.
+
+Thus, given the preceding sufficient variance condition, the above minimization of our lower bound is attained at a short step schedule where the lower bound is tight. Hence, in this regime, $h^\star$ is the minimax optimal schedule. That is, no alternative fixed schedule of stepsizes $h$ can provide a stronger worst-case guarantee. The fact that $h^\star$ is the unique solution to~\eqref{eq:stationarity-stepsizes} and is strictly positive establishes it as the unique minimax optimal stepsize schedule.
+
+
+The following result formally states this corollary.
+\begin{corollary}
+    Provided $\sigma^2 \geq \frac{2}{3\sqrt{3}}\frac{L^2D^2}{\sqrt{N}}$ and $d\geq N+1$, the stepsize schedule $h^\star$ in~\eqref{eq:optimal-steps} is exactly minimax optimal, i.e., solves~\eqref{eq:minimax-design}, and uniquely so. In particular, SGD with stepsizes $h^\star$ has
+    \begin{equation} \label{eq:optimal-rate}
+        \begin{aligned}
+\mathbb{E}_{\epsilon}[f(x_N)]-f_\star
+&\leq r_\star(L,D,\sigma^2)\\
+&=\sigma D\sqrt{c_0}-\frac{\sigma^2}{2L}c_N\\
+&=\frac{\sigma D}{\sqrt{N}}-\frac{\sigma^{3/2}\sqrt D}{\sqrt L N^{3/4}}+o(1/N^{3/4}).
+\end{aligned}
+    \end{equation}
+    No other fixed schedule of stepsizes has the same or smaller worst-case final objective gap.
+\end{corollary}
 
 \section{Proof of Uniqueness and Optimality}\label{app:optimal-stepsizes-verification}
-% Move the verification from main.tex, Appendix A.1, into the main text.
+
+We verify that the stepsizes in~\eqref{eq:optimal-steps} uniquely minimize the lower bound~\eqref{eq:minimized-LB} and attain~\eqref{eq:general-LB}.
+
+First, observe that the objective differentiated in~\eqref{eq:stationarity-stepsizes} is convex: its first term is the reciprocal of a positive affine function, and each remaining term is a quadratic-over-linear function with positive denominator. In fact, the sum of the remaining terms is strictly convex. Equality in its convexity inequality forces the final stepsizes to agree, since its last summand is $h_{N-1}^2$. Working backwards, the denominator of each preceding summand is then fixed, forcing the corresponding stepsizes to agree as well. Thus any stationary point is the unique minimizer.
+
+By the recurrence $c_{i+1}=c_i+c_i^2$, the expression $c_0\prod_{i=0}^{N-1}(1+2c_i)^2$ is continuous and strictly increasing in $c_0\geq0$, starting at zero and tending to infinity. Hence the prescribed choice of $c_0$ exists and is unique, and all of the stepsizes in~\eqref{eq:optimal-steps} are positive.
+
+For the proposed schedule $h^\star$, summing~\eqref{eq:optimal-steps} gives
+\begin{align*}
+    1+2R_i
+    =1+2\sum_{j=i}^{N-1}c_j
+    \prod_{k=j+1}^{N-1}(1+2c_k) &=\prod_{k=i}^{N-1}(1+2c_k),
+    \qquad \forall i=0,\dots,N.
+\end{align*}
+Consequently, at $h=h^\star$, one has
+$h_i^\star/(1+2R_{i+1})=c_i$, and the defining equation for $c_0$ gives
+$L^2D^2/(\sigma^2(1+2R_0)^2)=c_0$.
+Differentiating the lower bound in each coordinate $i=0,\dots,N-1$ and evaluating at $h=h^\star$ therefore gives
+\begin{align*}
+    &\left.
+    \frac{\partial}{\partial h_i}
+    \left(
+        \frac{LD^2}{2(1+2R_0)}
+        +\frac{\sigma^2}{2L}\sum_{j=0}^{N-1}
+        \frac{h_j^2}{1+2R_{j+1}}
+    \right)\right|_{h=h^\star}\\
+    &\qquad=
+    -\frac{LD^2}{(1+2R_0)^2}
+    +\frac{\sigma^2}{L}
+    \left(
+        \frac{h_i^\star}{1+2R_{i+1}}
+        -\sum_{j=0}^{i-1}
+        \frac{(h_j^\star)^2}{(1+2R_{j+1})^2}
+    \right)\\
+    &\qquad=
+    \frac{\sigma^2}{L}
+    \left(-c_0+c_i-\sum_{j=0}^{i-1}c_j^2\right)
+    =0,
+\end{align*}
+where the last equality follows by summing $c_{j+1}-c_j=c_j^2$.
+This verifies~\eqref{eq:stationarity-stepsizes} and establishes the claimed unique minimizer.
+
+To compute its value, the same recurrence and
+$1+2R_j=(1+2c_j)(1+2R_{j+1})$ give
+\begin{align*}
+    \sum_{j=0}^{N-1}\frac{(h_j^\star)^2}{1+2R_{j+1}}
+    =\sum_{j=0}^{N-1}
+    \left[c_j(1+2R_j)-c_{j+1}(1+2R_{j+1})\right] &=c_0(1+2R_0)-c_N.
+\end{align*}
+Hence, using the defining equation for $c_0$ once more, we arrive at the claimed rate as
+\begin{align*}
+    \frac{LD^2}{2(1+2R_0)}
+    +\frac{\sigma^2}{2L}\sum_{j=0}^{N-1}
+    \frac{(h_j^\star)^2}{1+2R_{j+1}}
+    =\frac{LD^2}{1+2R_0}-\frac{\sigma^2}{2L}c_N &=\sigma D\sqrt{c_0}-\frac{\sigma^2}{2L}c_N.
+\end{align*}
 
 \section{Short Optimal Stepsizes under a Sufficient Variance Bound}\label{app:optimal-stepsizes-range}
-% Move main.tex, Appendix A.2, into the main text, including monotonicity and the sufficient condition.
+
+We now verify that $h^\star\in[0,1.5]^N$ whenever
+$\sigma^2\geq\frac{2}{3\sqrt{3}}\frac{L^2D^2}{\sqrt N}$.
+First, observe that these stepsizes are decreasing. Indeed, for $i=0,\dots,N-2$,
+\begin{equation*}
+    \frac{h_i^\star}{h_{i+1}^\star}
+    =\frac{c_i(1+2c_{i+1})}{c_{i+1}}
+    =\frac{1+2c_{i+1}}{1+c_i}>1.
+\end{equation*}
+Thus it suffices to bound $h_0^\star$.
+
+Since $c_i\geq c_0>0$, the defining equation for $c_0$ gives
+\begin{equation*}
+    \frac{L^2D^2}{\sigma^2}
+    =c_0\prod_{i=0}^{N-1}(1+2c_i)^2
+    \geq c_0\left(1+2\sum_{i=0}^{N-1}c_i\right)^2
+    \geq4N^2c_0^3.
+\end{equation*}
+Applying this bound to the first stepsize, we find
+\begin{equation*}
+    h_0^\star
+    =\frac{c_0}{1+2c_0}\prod_{i=0}^{N-1}(1+2c_i)
+    =\frac{LD\sqrt{c_0}}{\sigma(1+2c_0)}
+    \leq\left(\frac{L^4D^4}{2N\sigma^4}\right)^{1/3}
+    \leq\frac32,
+\end{equation*}
+where the last inequality is precisely the assumed lower bound on $\sigma^2$.
+Since every subsequent stepsize in the optimized schedule is positive and no larger than $h_0^\star$, this proves the claimed range.
+
+When $d\geq N+1$, Theorem~\ref{thm:main-rate} then ensures that $h^\star$ attains the lower bound in~\eqref{eq:general-LB}.
+Every alternative schedule has a strictly larger lower bound by the uniqueness proved above.
+Hence $h^\star$ is also the unique minimax optimal schedule.
 
 \section{Asymptotic Behavior and Comparison with Existing Schedules}
-% Discuss the nearly affine decay, asymptotic guarantee, optimal_stepsizes.pdf figure, and the comparison with prior theory from main.tex.
+
+Figure~\ref{fig:stepsizes} shows the optimal stepsize schedules for $N=10$ and $N=100$ steps with variance bounds $\sigma^2=1/8,1/2,2,8$, fixing $L=D=1$. One can see the optimal stepsizes decay almost linearly. Indeed, one can approximate the optimal schedule, given $N,L,D,\sigma^2$, by the simpler formula
+\begin{equation} \label{eq:simple-asym-optimal-formula}
+    \tilde{h}_i = \sqrt{\frac{LD}{\sigma} \frac{1}{N^{3/2}}} + \frac{LD}{\sigma} \frac{N-1-i}{N^{3/2}}.
+\end{equation}
+Plugging these simplified stepsizes into Theorem~\ref{thm:main-rate} gives a sharp convergence rate of the same order as~\eqref{eq:optimal-rate}. For fixed $L,D,\sigma^2$, as $N\rightarrow \infty$, the resulting guarantee differs from the minimax optimal rate only in the little-o term.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=\linewidth]{optimal_stepsizes.png}
+    \caption{The exactly minimax optimal stepsize schedule $h^\star$ from~\eqref{eq:optimal-steps} for varied budgets $N$ and variances $\sigma^2$, fixing $L=D=1$. Asymptotically, this schedule behaves like the affine function~\eqref{eq:simple-asym-optimal-formula}.}
+    \label{fig:stepsizes}
+\end{figure}
+
+As discussed in Section~\ref{sec:related}, this monotone schedule contrasts with the nonmonotone fractal schedules observed in deterministic smooth convex optimization.
