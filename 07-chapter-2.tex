@@ -1,13 +1,213 @@
 \chapter{Problem Formulation and Preliminaries}\label{chap:preliminaries}
 
 \section{Smooth Convex Minimization}
-% Define the problem class, L-smoothness, convexity, and the initial distance bound D.
+
+We consider stochastic smooth convex minimization problems of the form
+\begin{equation}\label{eq:problem-formulation}
+    f_\star=\min_{x\in\mathbb R^d} f(x)
+\end{equation}
+in dimension $d$. Throughout, we assume that the objective
+$f\colon\mathbb R^d\rightarrow\mathbb R$ is convex and $L$-smooth
+(i.e., has an $L$-Lipschitz gradient, with $L>0$), that this
+minimum value is attained at some $x_\star$, and that an
+initialization $x_0$ is provided with bounded distance
+$\|x_0-x_\star\|\leq D$, where $D>0$.
+
+More explicitly, convexity and $L$-smoothness mean that, for
+all $x,y\in\mathbb R^d$,
+\begin{align*}
+    f(y)&\geq f(x)+\langle\nabla f(x),y-x\rangle,\\
+    \|\nabla f(x)-\nabla f(y)\|&\leq L\|x-y\|.
+\end{align*}
+Here and throughout this thesis, $\|\cdot\|$ denotes the Euclidean
+norm and $\langle\cdot,\cdot\rangle$ denotes the corresponding
+inner product. Since $x_\star$ is a minimizer of the
+differentiable function $f$, we have $\nabla f(x_\star)=0$.
 
 \section{Stochastic Gradient Descent}
-% From main.tex: the normalized stepsize convention, filtration, conditional zero-mean noise and variance bound, and final-iterate performance.
+
+For any such problem instance, we study Stochastic Gradient
+Descent (SGD) with a fixed iteration budget of $N\geq1$ steps.
+At each iteration $n=1,\ldots,N$, the algorithm is provided
+a stochastic estimate of the objective's gradient, denoted
+\[
+    \widetilde g_{n-1}=\nabla f(x_{n-1})+\epsilon_{n-1},
+\]
+with $\epsilon_{n-1}$ sampled from a conditional distribution
+$P_{n-1}(\cdot\mid\mathcal F_{n-1})$, conditioned on the
+history $\mathcal F_k=\sigma(\epsilon_0,\ldots,\epsilon_{k-1})$.
+Here $\mathcal F_0$ denotes the trivial sigma-algebra.
+We assume this noise is conditionally zero-mean and has
+variance at most $\sigma^2$, conditioned on the history.
+That is, almost surely,
+\begin{align}
+    \mathbb E[\epsilon_{n-1}\mid\mathcal F_{n-1}]
+    &=0,\label{eq:conditional-mean}\\
+    \mathbb E[\|\epsilon_{n-1}\|^2\mid\mathcal F_{n-1}]
+    &\leq\sigma^2.\label{eq:conditional-variance}
+\end{align}
+The variance bound $\sigma^2$ is nonnegative. These assumptions
+allow the noise distribution to depend on the history of the
+algorithm; independence of the noise vectors is not required.
+
+SGD then uses this stochastic oracle and a fixed sequence
+of $N$ stepsizes $h_0,\ldots,h_{N-1}\in\mathbb R$ to iterate
+for $n=1,\ldots,N$ with
+\begin{equation}\label{eq:SGD}
+    x_n=x_{n-1}-\frac{h_{n-1}}{L}\widetilde g_{n-1}.
+\end{equation}
+Afterwards, the algorithm outputs its final iterate $x_N$.
+The stepsizes $h_0,\ldots,h_{N-1}$ are normalized by the
+smoothness constant $L$, so that the actual stepsize at
+iteration $n$ is $h_{n-1}/L$.
+
+A problem instance in dimension $d$ is defined by the
+initialization $x_0\in\mathbb R^d$, objective function
+$f\colon\mathbb R^d\rightarrow\mathbb R$ with minimizer
+$x_\star\in\mathbb R^d$, and sequence of distributions
+from which noise is drawn, $P_0,\ldots,P_{N-1}$.
+We denote these collectively by
+\[
+    \mathtt p=(x_0,f,P_0,\ldots,P_{N-1}).
+\]
+We denote the set of all such problem instances by
+$\mathtt P(L,D,\sigma^2)$, constrained by convexity,
+$L$-smoothness, $D$ initial distance, and the conditional
+$\sigma^2$ variance and zero-mean assumptions.
+
+An $N$-step stochastic gradient descent method is defined once
+one specifies its vector of stepsizes $h\in\mathbb R^N$.
+For a fixed vector of stepsizes, we measure the performance
+of SGD by the expected final objective gap,
+\[
+    \mathbb E_\epsilon[f(x_N)]-f_\star.
+\]
+Notice that the only source of randomness considered is the
+noise at each iteration, so this expectation is only over
+all $\epsilon_i$.
 
 \section{Performance Estimation Problems}\label{sec:pep}
-% From main.tex: definition of PEP(h,L,D,sigma^2), deterministic PEP background and stochastic PEP framework.
+
+Our main goal is to characterize the exact worst-case
+last-iterate performance of SGD, for fixed vectors of
+stepsizes $h\in\mathbb R^N$, over this problem class, for
+fixed $L,D,\sigma^2$. This is known as the algorithm's
+Performance Estimation Problem (PEP). Formally, we denote
+this by
+\begin{equation}\label{eq:PEP}
+\begin{aligned}
+    \mathtt{PEP}(h,L,D,\sigma^2)
+    =\max_{\mathtt p\in\mathtt P(L,D,\sigma^2)}
+    \big\{\mathbb E_\epsilon[f(x_N)]-f_\star\big\}.
+\end{aligned}
+\end{equation}
+Here we consider a fixed iteration budget $N$ and problem
+dimension $d$, which are suppressed in the above notation.
+
+PEPs were first proposed and exactly analyzed by the
+works~\cite{drori2014performance,taylor2017smooth,taylor2017composite}
+in the context of deterministic optimization. For sufficiently
+structured deterministic problem classes (e.g., $L$-smooth
+convex minimization), provided $d$ is large enough, the related
+PEP can often be described as a semidefinite program (SDP).
+From this, computer-assisted design techniques can then
+be applied.
+
+In the stochastic setting considered here, the approach
+of~\cite{rubbens2026computeraidedanalysesstochasticfirstorder}
+constructs relaxations of the PEP based on expected
+interpolation conditions and noise moments. The discovery
+of our results critically relied on numerical and analytic
+insights from this framework to develop intuitions and
+formulate conjectures. The relevant interpolation conditions
+and noise moments are introduced in the next section.
+The resulting inductive argument is presented in
+Chapter~\ref{chap:exact-performance}, and the explicit
+dual certificate for the stochastic PEP relaxation is
+presented in Appendix~\ref{chap:appendix-pep}.
 
 \section{Smooth Convex Interpolation and Noise Moment Conditions}
-% Introduce the expected interpolation inequalities and moment conditions used in the proofs.
+\label{sec:interpolation-moments}
+
+\textbf{Smooth Convex Interpolation.}
+As a shorthand, denote the first-order values
+\[
+    f_i=f(x_i),\qquad g_i=\nabla f(x_i),
+    \qquad i\in\mathcal I_N,
+\]
+where $\mathcal I_N=\{\star,0,\ldots,N\}$ and $g_\star=0$.
+
+The $L$-smoothness and convexity of $f$ ensure that for any
+pair of indices $i,j\in\mathcal I_N$, the following is
+nonnegative:
+\begin{equation}\label{eq:smooth-convex-interpolation}
+    f_i-f_j-\langle g_j,x_i-x_j\rangle
+    -\frac{1}{2L}\|g_i-g_j\|^2\geq0.
+\end{equation}
+This corresponds to the smooth convex interpolation
+condition~\cite[Theorem~4]{taylor2017smooth} between points
+$x_i$ and $x_j$.
+
+Taking an expectation over realizations of the noise
+vectors $\epsilon$, the expected value of this quantity is
+also guaranteed to be nonnegative. In the inductive
+proof in Chapter~\ref{chap:exact-performance}, we denote
+this quantity by
+\begin{equation}\label{eq:expected-interpolation}
+\begin{aligned}
+    \mathcal Q_{i,j}
+    =\mathbb E_\epsilon\Big[
+        &f_i-f_j-\langle g_j,x_i-x_j\rangle\\
+        &-\frac{1}{2L}\|g_i-g_j\|^2
+    \Big]\geq0.
+\end{aligned}
+\end{equation}
+In Appendix~\ref{chap:appendix-pep}, the corresponding
+expected quantity is represented as an affine function of
+the expected function-value and Gram variables.
+
+\textbf{Noise Moment Conditions.}
+The conditional zero-mean assumption also implies certain
+orthogonality relations between the noise at a given iteration
+and the quantities determined by the history of the algorithm.
+By the SGD recursion~\eqref{eq:SGD}, each $x_j$ is measurable
+with respect to $\mathcal F_j$. Consequently, for $j\leq k$,
+both $x_j$ and $g_j$ are $\mathcal F_k$-measurable.
+Similarly, $\epsilon_\ell$ is $\mathcal F_k$-measurable
+for $\ell<k$.
+
+For any square-integrable $\mathcal F_k$-measurable vector
+$v$, the conditional zero-mean assumption gives
+\[
+\begin{aligned}
+    \mathbb E_\epsilon[\langle\epsilon_k,v\rangle]
+    &=\mathbb E_\epsilon\big[
+        \langle\mathbb E[\epsilon_k\mid\mathcal F_k],v\rangle
+    \big]\\
+    &=0.
+\end{aligned}
+\]
+In particular, we have the following noise moment conditions:
+\begin{align}
+    \mathbb E_\epsilon[\langle\epsilon_k,\epsilon_\ell\rangle]
+    &=0, &&0\leq\ell<k\leq N-1,
+    \label{eq:noise-noise-moment}\\
+    \mathbb E_\epsilon[\langle\epsilon_k,g_j\rangle]
+    &=0, &&0\leq j\leq k\leq N-1,
+    \label{eq:noise-gradient-moment}\\
+    \mathbb E_\epsilon[\langle\epsilon_k,x_j-x_\star\rangle]
+    &=0, &&0\leq j\leq k\leq N-1.
+    \label{eq:noise-iterate-moment}
+\end{align}
+Taking expectations in~\eqref{eq:conditional-variance} also
+gives the unconditional variance bound
+\begin{equation}\label{eq:unconditional-variance}
+    \mathbb E_\epsilon[\|\epsilon_k\|^2]\leq\sigma^2,
+    \qquad k=0,\ldots,N-1.
+\end{equation}
+
+These relations, together with the expected smooth convex
+interpolation inequalities, are used in the proofs of the
+convergence upper bound. They also provide the moment
+constraints in the semidefinite relaxation developed in
+Appendix~\ref{chap:appendix-pep}.
