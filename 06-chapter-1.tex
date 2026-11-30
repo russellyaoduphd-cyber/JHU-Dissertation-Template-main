@@ -25,7 +25,116 @@ Such a characterization not only establishes the limitations of SGD for a given 
 In this thesis, we build upon the stochastic PEP framework to study the final-iterate performance of SGD for smooth convex minimization under conditionally zero-mean gradient noise with bounded variance. Our primary goals are to obtain an exact worst-case characterization and to determine the stepsize schedule that minimizes this worst-case performance.
 
 \section{Related Work}\label{sec:related}
-% Adapt the related-work subsection of main.tex; distinguish deterministic and stochastic results.
+
+\textbf{Last-Iterate Guarantees for Stochastic Gradient Descent.}
+The worst-case performance of stochastic gradient descent methods 
+has been studied widely
+\cite{moulines2011nonasymptotic,shamir2013stochastic,
+jain2019making,liu2026revisiting}.
+Optimal last-iterate guarantees and linearly decaying stepsizes 
+in the related setting of bounded stochastic subgradient methods 
+were previously observed in~\cite{defazio2024lineardecay}.
+That work built upon the exactly optimal, linearly decaying 
+stepsizes for the deterministic subgradient method 
+of~\cite{zamani2025exact}.
+
+Within the bounded-variance stochastic gradient descent model 
+considered in this thesis, the results 
+\cite[Theorem~3.4 and Lemma~4.2]{liu2026revisiting} provided 
+last-iterate guarantees when 
+$h_{n-1}=a(N-n+1)/N^{3/2}$ with $0<a\leq\sqrt{N}/2$.
+Using the notation introduced in Chapter~\ref{chap:preliminaries},
+their convergence guarantee is
+\[
+    \mathbb{E}_{\epsilon}[f(x_N)]-f_\star
+    \leq \frac{LD^2}{a\sqrt{N}}
+    +\frac{4a\sigma^2}{L\sqrt{N}}.
+\]
+
+Note that this bound is not tight, as applying 
+Theorem~\ref{thm:main-rate} provides a constant factor 
+improvement in this rate for all such $a$.
+Provided $N\geq L^2D^2/\sigma^2$, their bound is minimized 
+by setting $a=LD/(2\sigma)$, where their optimized guarantee 
+equals $4\sigma D/\sqrt{N}$.
+In contrast, our minimax optimal convergence guarantee
+\eqref{eq:optimal-rate} improves this leading constant factor 
+from $4$ to $1$ when the minimax optimal schedule is used.
+
+\textbf{Stepsize Schedules in Deterministic Optimization.}
+In deterministic smooth convex optimization, the series 
+of works~\cite{dasgupta2024branchbound,grimmer2024provably,
+altschuler2025silver} identified faster worst-case convergence 
+guarantees from nonmonotone stepsize schedules with long steps, 
+including fractal schedules.
+Building on the recursive gluing technique 
+of~\cite{altschuler2025silver}, the concurrently developed 
+composition theories 
+of~\cite{grimmer2025composing,zhang2026concatenation} 
+provided equivalent constructions of schedules---called the 
+Optimized Basic f-composable Schedules (OBS-F) 
+in~\cite{grimmer2025composing}---conjectured to be exactly 
+minimax optimal when $\sigma=0$.
+
+Our results establish optimality and uniqueness for a simpler 
+monotonic schedule when
+\[
+    \sigma^2 \geq 
+    \frac{2}{3\sqrt{3}}\frac{L^2D^2}{\sqrt{N}}
+    \qquad \text{and} \qquad d\geq N+1.
+\]
+Thus, nonmonotone fractal stepsizes offer no improvement in 
+worst-case guarantees once variance bounds are moderate.
+Complementing this,~\cite{vernimmen2026robustness} studied 
+the sensitivity of long-step schedules to relative gradient 
+errors and proposed robust variants.
+
+\textbf{Performance Estimation Problems.}
+Exact analyses of stochastic first-order methods have been 
+facilitated by the PEP techniques, first developed 
+by~\cite{drori2014performance,taylor2017composite,
+taylor2017smooth}.
+For settings of finite sum minimization, where stochasticity 
+arises from sampling indices, these tools can be applied 
+by enumerating possible sampling outcomes.
+The works of~\cite{taylor2019stochastic,cortild2026biasoptimal} 
+provided guarantees for stochastic gradient descent through 
+computer-assisted potential and Lyapunov analyses based on 
+such an approach.
+
+A more general approach to stochastic PEP modeling with 
+relaxations based on expected interpolation conditions and 
+noise moments was proposed 
+by~\cite{rubbens2026computeraidedanalysesstochasticfirstorder}.
+Our results were informed first by numerical and then 
+analytic solutions to their stochastic PEPs.
+Interpreting our upper-bound certificate and worst-case 
+construction as matching dual and primal PEP solutions, 
+respectively, establishes tightness of the associated 
+PEP relaxation, whenever $h\in[0,1.5]^N$ and $d\geq N+1$.
+
+\textbf{Related Problem Classes and First-Order Methods.}
+Recent works~\cite{bai2025silver,bai2026twostep} have addressed 
+the setting of SGD for stochastic smooth strongly convex 
+minimization.
+Given an unbiased oracle with bounded variance and independent 
+sampling, the work~\cite{bai2026twostep} characterized the 
+exact minimax expected squared distance to the minimizer 
+after two steps, across all positive variance levels.
+Under sufficient noise, their optimal schedule also does not 
+include long steps, whereas their optimal schedules converge 
+to a two-step silver-type schedule~\cite{altschuler2025hedging} 
+as the noise vanishes.
+
+Finally, we note that further improved guarantees are 
+possible if one allows more general stochastic first-order 
+methods.
+That is, one may allow averaging, extrapolation, and momentum 
+dynamics beyond just designing algorithms via the selection 
+of stepsizes.
+We refer readers to~\cite{lan2012}, where such methods are 
+designed, recovering classic accelerated rates as $\sigma$ 
+tends to zero.
 
 \section{Main Contributions}
 % Summarize the exact worst-case result and the unique minimax optimal schedule under the stated assumptions.
