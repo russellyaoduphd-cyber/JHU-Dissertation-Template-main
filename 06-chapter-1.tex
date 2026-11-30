@@ -138,6 +138,82 @@ tends to zero.
 
 \section{Main Contributions}
 % Summarize the exact worst-case result and the unique minimax optimal schedule under the stated assumptions.
+The main contributions of this thesis are summarized below.
+
+\textbf{Exact Worst-Case Performance of SGD.}
+Our first main result exactly characterizes the worst-case 
+performance of stochastic gradient descent for any schedule 
+of normalized stepsizes $h\in[0,1.5]^N$, provided that 
+the problem dimension satisfies $d\geq N+1$. Specifically, 
+we obtain
+\[\mathtt{PEP}(h,L,D,\sigma^2) = \frac{LD^2}{2(1+2R_0)}
++\frac{\sigma^2}{2L} \sum_{j=0}^{N-1} \frac{h_j^2}{1+2R_{j+1}}, \]
+where $R_n=\sum_{i=n}^{N-1}h_i$ denotes the total remaining 
+stepsize length at iteration $n$, with $R_N=0$.
+
+The first term captures the effect of initialization, 
+while the second captures the effect of gradient noise 
+at each iteration on the final iterate. In particular, 
+when $\sigma=0$, our result recovers the exact worst-case 
+performance of deterministic gradient descent in the 
+short-step regime.
+
+Our upper bound applies to problems of arbitrary dimension, 
+requiring only the short-step assumption, while our matching 
+lower bound applies to any nonnegative stepsize schedule, 
+requiring only the large-dimension assumption. When both 
+conditions hold, the two bounds agree.
+
+Our analysis originates from the stochastic performance
+estimation framework. The construction of an explicit dual
+certificate provides insights into the mathematical structure
+of the worst-case bound, which subsequently leads to a more
+concise inductive proof. Both proofs are presented in this
+thesis.
+
+\textbf{Minimax Optimal Stepsize Schedules.}
+Building upon the exact worst-case characterization, 
+we study the problem of selecting a fixed stepsize schedule 
+that minimizes the worst-case expected suboptimality 
+of the final iterate.
+
+Whenever the variance bound satisfies
+\[\sigma^2\geq
+\frac{2}{3\sqrt{3}}\frac{L^2D^2}{\sqrt{N}} \]
+and $d\geq N+1$, we derive the unique minimax optimal 
+stepsize schedule among all fixed schedules in $\mathbb R^N$.
+
+Unlike the nonmonotone fractal schedules observed in 
+deterministic optimization, the optimal stepsizes in this 
+regime decrease monotonically and exhibit approximately 
+affine decay. Our results therefore provide a theoretical 
+explanation for how the presence of gradient noise changes 
+the design of optimal stepsize schedules.
 
 \section{Organization of the Thesis}
 % Describe Chapters 2--5 and the appendices.
+The remainder of this thesis is organized as follows.
+Chapter~\ref{chap:preliminaries} introduces the problem 
+formulation and mathematical preliminaries. We describe 
+the smooth convex optimization problem, the stochastic 
+gradient oracle, and the performance estimation framework 
+used throughout this thesis.
+Chapter~\ref{chap:exact-performance} establishes the exact 
+worst-case performance of stochastic gradient descent. 
+We first prove the upper bound through an inductive argument 
+and discuss its interpretation in terms of Moreau envelopes. 
+We then construct a matching worst-case problem instance 
+and extend the lower-bound analysis to schedules allowing 
+negative stepsizes.
+Chapter~\ref{chap:optimal-stepsizes} studies the minimax 
+stepsize design problem based on the preceding worst-case 
+analysis. We derive the optimal stepsize schedule, establish 
+its optimality and uniqueness under a sufficient variance 
+condition, and discuss its asymptotic behavior.
+Chapter~\ref{chap:conclusion} concludes the thesis and 
+discusses limitations and possible directions for future work.
+Appendix~\ref{chap:appendix-pep} presents an alternative 
+proof of the upper bound using explicit dual multipliers 
+within the stochastic performance estimation framework.
+Appendix~\ref{chap:appendix-assistance} describes the use 
+of computer and AI assistance in this work.
