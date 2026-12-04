@@ -1,4 +1,20 @@
 \chapter{Conclusion}\label{chap:conclusion}
 
-% Summarize the exact analysis, the matching worst-case construction and the optimal schedule.
-% State the limitations (short-step regime, dimension and variance conditions) and possible future directions without claiming unproved results.
+In this thesis, we established the exact worst-case performance
+of stochastic gradient descent for smooth convex minimization
+under conditionally zero-mean gradient noise with bounded variance
+in the short-step regime and in sufficiently high dimensions.
+Based on this exact characterization, we derived the unique
+minimax optimal stepsize schedule under a sufficient variance
+condition. In this regime, the optimal stepsizes exhibit
+approximately affine decay, and the acceleration achieved by
+nonmonotone long-step schedules in deterministic optimization
+does not carry over to the stochastic setting.
+
+From a methodological perspective, our results demonstrate
+the usefulness of the performance estimation framework in
+both analyzing and designing stochastic optimization algorithms.
+The construction of an explicit dual certificate led to a
+more concise inductive proof, and the resulting exact
+worst-case characterization allowed us to determine the
+optimal stepsize schedule directly.
